@@ -302,16 +302,75 @@
                         </StackPanel>
                     </Border>
                     
-                    <!-- Preview Image -->
+                    <!-- Preview Image/Video -->
                     <Border Grid.Row="1" 
                             Background="{StaticResource BackgroundBrush}" 
                             CornerRadius="8"
                             Visibility="{Binding ShowPreview, Converter={StaticResource BoolToVisibilityConverter}}">
                         <Grid>
-                            <Image Source="{Binding LastCapture}" 
+                            <!-- Image Preview -->
+                            <Image x:Name="PreviewImage"
+                                   Source="{Binding LastCapture}" 
                                    Stretch="Uniform" 
                                    Margin="8"
-                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   Visibility="{Binding IsImagePreview, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            
+                            <!-- Video Preview -->
+                            <Grid x:Name="VideoPreviewContainer" 
+                                  Visibility="{Binding IsVideoPreview, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <MediaElement x:Name="VideoPlayer"
+                                              LoadedBehavior="Manual"
+                                              UnloadedBehavior="Stop"
+                                              Stretch="Uniform"
+                                              Margin="8"
+                                              MediaOpened="VideoPlayer_MediaOpened"
+                                              MediaEnded="VideoPlayer_MediaEnded"/>
+                                
+                                <!-- Video Controls -->
+                                <Border VerticalAlignment="Bottom"
+                                        Background="#CC000000"
+                                        Margin="8,0,8,8"
+                                        CornerRadius="4"
+                                        Padding="12,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        
+                                        <!-- Play/Pause Button -->
+                                        <Button x:Name="PlayPauseButton"
+                                                Grid.Column="0"
+                                                Content="▶"
+                                                Width="32"
+                                                Height="32"
+                                                FontSize="14"
+                                                Click="PlayPauseButton_Click"
+                                                Style="{StaticResource IconButtonStyle}"/>
+                                        
+                                        <!-- Progress Slider -->
+                                        <Slider x:Name="VideoProgressSlider"
+                                                Grid.Column="1"
+                                                Margin="12,0"
+                                                VerticalAlignment="Center"
+                                                Minimum="0"
+                                                Maximum="100"
+                                                ValueChanged="VideoProgressSlider_ValueChanged"
+                                                IsMoveToPointEnabled="True"/>
+                                        
+                                        <!-- Time Display -->
+                                        <TextBlock x:Name="TimeDisplay"
+                                                   Grid.Column="2"
+                                                   Text="00:00 / 00:00"
+                                                   Foreground="White"
+                                                   VerticalAlignment="Center"
+                                                   FontFamily="Consolas"
+                                                   FontSize="11"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
                         </Grid>
                     </Border>
                     

@@ -22,6 +22,9 @@ public class MainViewModel : BaseViewModel
     private readonly AppSettings _settings;
 
     private BitmapSource? _lastCapture;
+    private string? _lastVideoPath;
+    private bool _isImagePreview = true;
+    private bool _isVideoPreview;
     private string _statusMessage = "Ready";
     private string _recordingTime = "00:00:00";
     private string _stockTickerText = "Loading stocks...";
@@ -166,6 +169,24 @@ public class MainViewModel : BaseViewModel
         set => SetProperty(ref _showPreview, value);
     }
 
+    public bool IsImagePreview
+    {
+        get => _isImagePreview;
+        set => SetProperty(ref _isImagePreview, value);
+    }
+
+    public bool IsVideoPreview
+    {
+        get => _isVideoPreview;
+        set => SetProperty(ref _isVideoPreview, value);
+    }
+
+    public string? LastVideoPath
+    {
+        get => _lastVideoPath;
+        set => SetProperty(ref _lastVideoPath, value);
+    }
+
     public bool WindowAlwaysOnTop
     {
         get => _windowAlwaysOnTop;
@@ -212,6 +233,8 @@ public class MainViewModel : BaseViewModel
             {
                 LastCapture = _captureService.CaptureFullScreen();
                 StatusMessage = "Full screen captured";
+                IsImagePreview = true;
+                IsVideoPreview = false;
                 ShowPreview = true;
             }
             catch (Exception ex)
@@ -232,6 +255,8 @@ public class MainViewModel : BaseViewModel
                 {
                     LastCapture = _captureService.CaptureRegion(regionWindow.SelectedRegion);
                     StatusMessage = "Region captured";
+                    IsImagePreview = true;
+                    IsVideoPreview = false;
                     ShowPreview = true;
                 }
                 catch (Exception ex)
@@ -253,6 +278,8 @@ public class MainViewModel : BaseViewModel
                 {
                     LastCapture = _captureService.CaptureWindow(overlay.SelectedWindowHandle);
                     StatusMessage = "Window captured";
+                    IsImagePreview = true;
+                    IsVideoPreview = false;
                     ShowPreview = true;
                 }
                 catch (Exception ex)
@@ -470,11 +497,22 @@ public class MainViewModel : BaseViewModel
         });
     }
 
-    private void OnRecordingCompleted(object? sender, string filePath)
+    private void OnRecordingCompleted(object? sender, string videoPath)
     {
+        StatusMessage = $"Recording saved: {videoPath}";
+        LastVideoPath = videoPath;
+        IsImagePreview = false;
+        IsVideoPreview = true;
+        ShowPreview = true;
+        
+        // Load video in MediaElement
         Application.Current.Dispatcher.Invoke(() =>
         {
-            StatusMessage = $"Recording saved: {filePath}";
+            var mainWindow = Application.Current.MainWindow as Views.MainWindow;
+            if (mainWindow != null)
+            {
+                mainWindow.VideoPlayer.Source = new Uri(videoPath);
+            }
         });
     }
 
