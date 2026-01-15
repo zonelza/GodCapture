@@ -1,0 +1,110 @@
+using System.Windows;
+using Microsoft.Win32;
+using ScreenCapture.Models;
+using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
+
+namespace ScreenCapture.Views;
+
+public partial class SettingsWindow : Window
+{
+    private readonly AppSettings _settings;
+
+    public SettingsWindow(AppSettings settings)
+    {
+        InitializeComponent();
+        _settings = settings;
+        LoadSettings();
+    }
+
+    private void LoadSettings()
+    {
+        ScreenshotPathBox.Text = _settings.SavePath;
+        VideoPathBox.Text = _settings.VideoSavePath;
+        
+        foreach (System.Windows.Controls.ComboBoxItem item in ImageFormatCombo.Items)
+        {
+            if (item.Content.ToString() == _settings.ImageFormat)
+            {
+                ImageFormatCombo.SelectedItem = item;
+                break;
+            }
+        }
+
+        foreach (System.Windows.Controls.ComboBoxItem item in FrameRateCombo.Items)
+        {
+            if (item.Content.ToString() == _settings.VideoFrameRate.ToString())
+            {
+                FrameRateCombo.SelectedItem = item;
+                break;
+            }
+        }
+
+        IncludeCursorCheck.IsChecked = _settings.IncludeCursor;
+        MinimizeToTrayCheck.IsChecked = _settings.MinimizeToTray;
+        StartMinimizedCheck.IsChecked = _settings.StartMinimized;
+        StockSymbolsBox.Text = _settings.StockSymbols;
+    }
+
+    private void BrowseScreenshotPath_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new System.Windows.Forms.FolderBrowserDialog
+        {
+            Description = "Select Screenshots Folder",
+            SelectedPath = _settings.SavePath
+        };
+
+        if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+        {
+            ScreenshotPathBox.Text = dialog.SelectedPath;
+        }
+    }
+
+    private void BrowseVideoPath_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new System.Windows.Forms.FolderBrowserDialog
+        {
+            Description = "Select Videos Folder",
+            SelectedPath = _settings.VideoSavePath
+        };
+
+        if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+        {
+            VideoPathBox.Text = dialog.SelectedPath;
+        }
+    }
+
+    private void Save_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.SavePath = ScreenshotPathBox.Text;
+        _settings.VideoSavePath = VideoPathBox.Text;
+        
+        if (ImageFormatCombo.SelectedItem is System.Windows.Controls.ComboBoxItem imageItem)
+        {
+            _settings.ImageFormat = imageItem.Content.ToString() ?? "PNG";
+        }
+
+        if (FrameRateCombo.SelectedItem is System.Windows.Controls.ComboBoxItem fpsItem)
+        {
+            if (int.TryParse(fpsItem.Content.ToString(), out var fps))
+            {
+                _settings.VideoFrameRate = fps;
+            }
+        }
+
+        _settings.IncludeCursor = IncludeCursorCheck.IsChecked ?? true;
+        _settings.MinimizeToTray = MinimizeToTrayCheck.IsChecked ?? true;
+        _settings.StartMinimized = StartMinimizedCheck.IsChecked ?? false;
+        _settings.ShowStockTicker = ShowStockTickerCheck.IsChecked ?? false;
+        _settings.StockSymbols = StockSymbolsBox.Text;
+
+        _settings.Save();
+        DialogResult = true;
+        Close();
+    }
+
+    private void Cancel_Click(object sender, RoutedEventArgs e)
+    {
+        DialogResult = false;
+        Close();
+    }
+}

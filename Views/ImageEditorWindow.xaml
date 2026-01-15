@@ -1,0 +1,277 @@
+<Window x:Class="ScreenCapture.Views.ImageEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Image Editor" 
+        Height="900" Width="1400"
+        MinHeight="700" MinWidth="1100"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BackgroundBrush}"
+        Icon="/Assets/AppIcon.ico">
+    
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" Padding="16,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <!-- File Operations -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="0,0,24,0">
+                    <Button x:Name="BtnUndo" Content="↶" ToolTip="Undo (Ctrl+Z)" 
+                            Style="{StaticResource IconButtonStyle}" FontSize="18" Click="BtnUndo_Click"/>
+                    <Button x:Name="BtnRedo" Content="↷" ToolTip="Redo (Ctrl+Y)" 
+                            Style="{StaticResource IconButtonStyle}" FontSize="18" Click="BtnRedo_Click"/>
+                    <Rectangle Width="1" Fill="{StaticResource BorderBrush}" Margin="8,4"/>
+                    <Button x:Name="BtnReset" Content="🔄" ToolTip="Reset to Original" 
+                            Style="{StaticResource IconButtonStyle}" FontSize="16" Click="BtnReset_Click"/>
+                </StackPanel>
+                
+                <!-- Drawing Tools -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <RadioButton x:Name="ToolSelect" Content="⊹" ToolTip="Select" 
+                                 Style="{StaticResource ToolButtonStyle}" GroupName="Tools" 
+                                 IsChecked="True" Checked="Tool_Checked" Tag="Select"/>
+                    <RadioButton x:Name="ToolCrop" Content="⛶" ToolTip="Crop" 
+                                 Style="{StaticResource ToolButtonStyle}" GroupName="Tools" 
+                                 Checked="Tool_Checked" Tag="Crop"/>
+                    <Rectangle Width="1" Fill="{StaticResource BorderBrush}" Margin="4,4"/>
+                    <RadioButton x:Name="ToolDraw" Content="✏" ToolTip="Draw" 
+                                 Style="{StaticResource ToolButtonStyle}" GroupName="Tools" 
+                                 Checked="Tool_Checked" Tag="Draw"/>
+                    <RadioButton x:Name="ToolText" Content="T" ToolTip="Text" 
+                                 Style="{StaticResource ToolButtonStyle}" GroupName="Tools" 
+                                 Checked="Tool_Checked" Tag="Text" FontWeight="Bold"/>
+                    <Rectangle Width="1" Fill="{StaticResource BorderBrush}" Margin="4,4"/>
+                    <RadioButton x:Name="ToolRectangle" Content="▢" ToolTip="Rectangle" 
+                                 Style="{StaticResource ToolButtonStyle}" GroupName="Tools" 
+                                 Checked="Tool_Checked" Tag="Rectangle"/>
+                    <RadioButton x:Name="ToolEllipse" Content="○" ToolTip="Ellipse" 
+                                 Style="{StaticResource ToolButtonStyle}" GroupName="Tools" 
+                                 Checked="Tool_Checked" Tag="Ellipse"/>
+                    <RadioButton x:Name="ToolArrow" Content="➔" ToolTip="Arrow" 
+                                 Style="{StaticResource ToolButtonStyle}" GroupName="Tools" 
+                                 Checked="Tool_Checked" Tag="Arrow"/>
+                    <RadioButton x:Name="ToolLine" Content="╱" ToolTip="Line" 
+                                 Style="{StaticResource ToolButtonStyle}" GroupName="Tools" 
+                                 Checked="Tool_Checked" Tag="Line"/>
+                    <Rectangle Width="1" Fill="{StaticResource BorderBrush}" Margin="4,4"/>
+                    
+                    <!-- Transform Tools -->
+                    <Button x:Name="BtnFlipH" Content="⇆" ToolTip="Flip Horizontal" 
+                            Style="{StaticResource IconButtonStyle}" FontSize="16" Click="BtnFlipH_Click"/>
+                    <Button x:Name="BtnFlipV" Content="⇅" ToolTip="Flip Vertical" 
+                            Style="{StaticResource IconButtonStyle}" FontSize="16" Click="BtnFlipV_Click"/>
+                    <Button x:Name="BtnRotateLeft" Content="↺" ToolTip="Rotate Left 90°" 
+                            Style="{StaticResource IconButtonStyle}" FontSize="18" Click="BtnRotateLeft_Click"/>
+                    <Button x:Name="BtnRotateRight" Content="↻" ToolTip="Rotate Right 90°" 
+                            Style="{StaticResource IconButtonStyle}" FontSize="18" Click="BtnRotateRight_Click"/>
+                    <Rectangle Width="1" Fill="{StaticResource BorderBrush}" Margin="4,4"/>
+                    <Button x:Name="BtnResize" Content="⇱⇲" ToolTip="Resize Image" 
+                            Style="{StaticResource IconButtonStyle}" FontSize="16" Click="BtnResize_Click"/>
+                </StackPanel>
+                
+                <!-- Tool Options -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="24,0" VerticalAlignment="Center">
+                    <!-- Color Picker -->
+                    <TextBlock Text="Color:" Foreground="{StaticResource TextSecondaryBrush}" 
+                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Border x:Name="ColorPickerBorder" Width="32" Height="32" CornerRadius="4" 
+                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                            Background="Red" Cursor="Hand" MouseLeftButtonDown="ColorPicker_Click"/>
+                    
+                    <!-- Preset Colors -->
+                    <StackPanel Orientation="Horizontal" Margin="8,0,0,0">
+                        <Border Width="24" Height="24" CornerRadius="3" Background="Red" 
+                                Cursor="Hand" Margin="2" MouseLeftButtonDown="PresetColor_Click" Tag="#FFFF0000"/>
+                        <Border Width="24" Height="24" CornerRadius="3" Background="#FF00AA00" 
+                                Cursor="Hand" Margin="2" MouseLeftButtonDown="PresetColor_Click" Tag="#FF00AA00"/>
+                        <Border Width="24" Height="24" CornerRadius="3" Background="#FF0066FF" 
+                                Cursor="Hand" Margin="2" MouseLeftButtonDown="PresetColor_Click" Tag="#FF0066FF"/>
+                        <Border Width="24" Height="24" CornerRadius="3" Background="Yellow" 
+                                Cursor="Hand" Margin="2" MouseLeftButtonDown="PresetColor_Click" Tag="#FFFFFF00"/>
+                        <Border Width="24" Height="24" CornerRadius="3" Background="Orange" 
+                                Cursor="Hand" Margin="2" MouseLeftButtonDown="PresetColor_Click" Tag="#FFFFA500"/>
+                        <Border Width="24" Height="24" CornerRadius="3" Background="White" 
+                                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                Cursor="Hand" Margin="2" MouseLeftButtonDown="PresetColor_Click" Tag="#FFFFFFFF"/>
+                        <Border Width="24" Height="24" CornerRadius="3" Background="Black" 
+                                Cursor="Hand" Margin="2" MouseLeftButtonDown="PresetColor_Click" Tag="#FF000000"/>
+                    </StackPanel>
+                    
+                    <!-- Stroke Width -->
+                    <TextBlock Text="Size:" Foreground="{StaticResource TextSecondaryBrush}" 
+                               VerticalAlignment="Center" Margin="16,0,8,0"/>
+                    <Slider x:Name="StrokeWidthSlider" Width="100" Minimum="1" Maximum="20" Value="3" 
+                            VerticalAlignment="Center" ValueChanged="StrokeWidth_Changed"/>
+                    <TextBlock x:Name="StrokeWidthText" Text="3" Width="24" 
+                               Foreground="{StaticResource TextPrimaryBrush}" 
+                               VerticalAlignment="Center" Margin="4,0,0,0"/>
+                    
+                    <!-- Font Size (for Text tool) -->
+                    <TextBlock x:Name="FontSizeLabel" Text="Font:" Foreground="{StaticResource TextSecondaryBrush}" 
+                               VerticalAlignment="Center" Margin="16,0,8,0" Visibility="Collapsed"/>
+                    <ComboBox x:Name="FontSizeCombo" Width="60" Visibility="Collapsed" SelectionChanged="FontSize_Changed">
+                        <ComboBoxItem Content="12" IsSelected="False"/>
+                        <ComboBoxItem Content="14" IsSelected="False"/>
+                        <ComboBoxItem Content="16" IsSelected="False"/>
+                        <ComboBoxItem Content="18" IsSelected="False"/>
+                        <ComboBoxItem Content="20" IsSelected="False"/>
+                        <ComboBoxItem Content="24" IsSelected="False"/>
+                        <ComboBoxItem Content="28" IsSelected="False"/>
+                        <ComboBoxItem Content="32" IsSelected="True"/>
+                        <ComboBoxItem Content="36" IsSelected="False"/>
+                        <ComboBoxItem Content="48" IsSelected="False"/>
+                    </ComboBox>
+                </StackPanel>
+                
+                <!-- Zoom Controls -->
+                <StackPanel Grid.Column="3" Orientation="Horizontal">
+                    <Button Content="−" Style="{StaticResource IconButtonStyle}" 
+                            FontSize="18" FontWeight="Bold" Click="BtnZoomOut_Click" ToolTip="Zoom Out"/>
+                    <TextBlock x:Name="ZoomText" Text="100%" Width="50" TextAlignment="Center"
+                               Foreground="{StaticResource TextPrimaryBrush}" 
+                               VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    <Button Content="+" Style="{StaticResource IconButtonStyle}" 
+                            FontSize="18" FontWeight="Bold" Click="BtnZoomIn_Click" ToolTip="Zoom In"/>
+                    <Button Content="⊡" Style="{StaticResource IconButtonStyle}" 
+                            FontSize="16" Click="BtnFitToWindow_Click" ToolTip="Fit to Window"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+        
+        <!-- Canvas Area -->
+        <Border Grid.Row="1" Background="#FF1a1a1a" Margin="16">
+            <ScrollViewer x:Name="ScrollViewer" HorizontalScrollBarVisibility="Auto" 
+                          VerticalScrollBarVisibility="Auto" Background="Transparent">
+                <Grid x:Name="CanvasContainer" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <!-- Checkerboard Background for Transparency -->
+                    <Border x:Name="CheckerboardBorder" ClipToBounds="True">
+                        <Border.Background>
+                            <DrawingBrush TileMode="Tile" Viewport="0,0,16,16" ViewportUnits="Absolute">
+                                <DrawingBrush.Drawing>
+                                    <DrawingGroup>
+                                        <GeometryDrawing Brush="#FF404040">
+                                            <GeometryDrawing.Geometry>
+                                                <RectangleGeometry Rect="0,0,16,16"/>
+                                            </GeometryDrawing.Geometry>
+                                        </GeometryDrawing>
+                                        <GeometryDrawing Brush="#FF505050">
+                                            <GeometryDrawing.Geometry>
+                                                <GeometryGroup>
+                                                    <RectangleGeometry Rect="0,0,8,8"/>
+                                                    <RectangleGeometry Rect="8,8,8,8"/>
+                                                </GeometryGroup>
+                                            </GeometryDrawing.Geometry>
+                                        </GeometryDrawing>
+                                    </DrawingGroup>
+                                </DrawingBrush.Drawing>
+                            </DrawingBrush>
+                        </Border.Background>
+                    </Border>
+                    
+                    <!-- Main Image -->
+                    <Image x:Name="MainImage" Stretch="None" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                    
+                    <!-- Drawing Canvas - Use a very slight alpha to ensure hit testing works -->
+                    <Canvas x:Name="DrawingCanvas" Background="#01000000" ClipToBounds="True"
+                            MouseLeftButtonDown="Canvas_MouseLeftButtonDown"
+                            MouseMove="Canvas_MouseMove"
+                            MouseLeftButtonUp="Canvas_MouseLeftButtonUp"/>
+
+                    <!-- Selection Overlay -->
+                    <Canvas x:Name="SelectionCanvas" Background="Transparent" ClipToBounds="True"
+                            IsHitTestVisible="False">
+                        <Rectangle x:Name="SelectionOutline"
+                                   Stroke="#FF4C9FFE"
+                                   StrokeThickness="1.5"
+                                   StrokeDashArray="4,2"
+                                   Fill="#1A4C9FFE"
+                                   Visibility="Collapsed"/>
+                    </Canvas>
+                    
+                    <!-- Crop Overlay - Use slight alpha for hit testing -->
+                    <Canvas x:Name="CropCanvas" Background="#01000000" Visibility="Collapsed" ClipToBounds="True"
+                            MouseLeftButtonDown="CropCanvas_MouseLeftButtonDown"
+                            MouseMove="CropCanvas_MouseMove"
+                            MouseLeftButtonUp="CropCanvas_MouseLeftButtonUp"
+                            MouseRightButtonUp="CropCanvas_MouseRightButtonUp">
+                        <Path x:Name="CropOverlay" Fill="#88000000"/>
+                        <Rectangle x:Name="CropRect" Stroke="White" StrokeThickness="2" 
+                                   StrokeDashArray="4,4" Fill="Transparent"/>
+                        
+                        <!-- Crop Resize Handles -->
+                        <Rectangle x:Name="CropHandleTopLeft" Width="8" Height="8" Fill="White" Cursor="SizeNWSE" 
+                                   MouseLeftButtonDown="CropHandle_MouseDown" MouseMove="CropHandle_MouseMove" MouseLeftButtonUp="CropHandle_MouseUp" Tag="TopLeft"/>
+                        <Rectangle x:Name="CropHandleTop" Width="8" Height="8" Fill="White" Cursor="SizeNS" 
+                                   MouseLeftButtonDown="CropHandle_MouseDown" MouseMove="CropHandle_MouseMove" MouseLeftButtonUp="CropHandle_MouseUp" Tag="Top"/>
+                        <Rectangle x:Name="CropHandleTopRight" Width="8" Height="8" Fill="White" Cursor="SizeNESW" 
+                                   MouseLeftButtonDown="CropHandle_MouseDown" MouseMove="CropHandle_MouseMove" MouseLeftButtonUp="CropHandle_MouseUp" Tag="TopRight"/>
+                        <Rectangle x:Name="CropHandleRight" Width="8" Height="8" Fill="White" Cursor="SizeWE" 
+                                   MouseLeftButtonDown="CropHandle_MouseDown" MouseMove="CropHandle_MouseMove" MouseLeftButtonUp="CropHandle_MouseUp" Tag="Right"/>
+                        <Rectangle x:Name="CropHandleBottomRight" Width="8" Height="8" Fill="White" Cursor="SizeNWSE" 
+                                   MouseLeftButtonDown="CropHandle_MouseDown" MouseMove="CropHandle_MouseMove" MouseLeftButtonUp="CropHandle_MouseUp" Tag="BottomRight"/>
+                        <Rectangle x:Name="CropHandleBottom" Width="8" Height="8" Fill="White" Cursor="SizeNS" 
+                                   MouseLeftButtonDown="CropHandle_MouseDown" MouseMove="CropHandle_MouseMove" MouseLeftButtonUp="CropHandle_MouseUp" Tag="Bottom"/>
+                        <Rectangle x:Name="CropHandleBottomLeft" Width="8" Height="8" Fill="White" Cursor="SizeNESW" 
+                                   MouseLeftButtonDown="CropHandle_MouseDown" MouseMove="CropHandle_MouseMove" MouseLeftButtonUp="CropHandle_MouseUp" Tag="BottomLeft"/>
+                        <Rectangle x:Name="CropHandleLeft" Width="8" Height="8" Fill="White" Cursor="SizeWE" 
+                                   MouseLeftButtonDown="CropHandle_MouseDown" MouseMove="CropHandle_MouseMove" MouseLeftButtonUp="CropHandle_MouseUp" Tag="Left"/>
+                    </Canvas>
+                    
+                    <!-- Text Input Overlay -->
+                    <Canvas x:Name="TextInputCanvas" Visibility="Collapsed">
+                        <Border x:Name="TextInputBorder" Background="White" CornerRadius="4" Padding="4">
+                            <TextBox x:Name="TextInputBox" MinWidth="100" MinHeight="24" 
+                                     BorderThickness="0" FontSize="16" Background="Transparent"
+                                     AcceptsReturn="True" TextWrapping="Wrap"
+                                     KeyDown="TextInputBox_KeyDown"
+                                     LostFocus="TextInputBox_LostFocus"/>
+                        </Border>
+                    </Canvas>
+                </Grid>
+            </ScrollViewer>
+        </Border>
+        
+        <!-- Bottom Bar -->
+        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" Padding="16,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <!-- Status -->
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="StatusText" Text="Ready" 
+                               Foreground="{StaticResource TextSecondaryBrush}" 
+                               VerticalAlignment="Center"/>
+                    <TextBlock Text=" | " Foreground="{StaticResource TextMutedBrush}" Margin="8,0"/>
+                    <TextBlock x:Name="ImageSizeText" Text="0 x 0" 
+                               Foreground="{StaticResource TextMutedBrush}" 
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+                
+                <!-- Action Buttons -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="Cancel" Style="{StaticResource SecondaryButtonStyle}" 
+                            Width="100" Click="BtnCancel_Click" Margin="0,0,12,0"/>
+                    <Button Content="Apply" Style="{StaticResource PrimaryButtonStyle}" 
+                            Width="100" Click="BtnApply_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

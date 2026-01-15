@@ -1,0 +1,489 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Windows.Media.Imaging;
+using ScreenCapture.Helpers;
+using ScreenCapture.Models;
+using ScreenCapture.Services;
+using Application = System.Windows.Application;
+using MessageBox = System.Windows.MessageBox;
+using MessageBoxButton = System.Windows.MessageBoxButton;
+using MessageBoxImage = System.Windows.MessageBoxImage;
+using MessageBoxResult = System.Windows.MessageBoxResult;
+using Visibility = System.Windows.Visibility;
+using ICommand = System.Windows.Input.ICommand;
+
+namespace ScreenCapture.ViewModels;
+
+public class MainViewModel : BaseViewModel
+{
+    private readonly ScreenCaptureService _captureService;
+    private readonly ScreenRecorderService _recorderService;
+    private readonly StockService _stockService;
+    private readonly AppSettings _settings;
+
+    private BitmapSource? _lastCapture;
+    private string _statusMessage = "Ready";
+    private string _recordingTime = "00:00:00";
+    private string _stockTickerText = "Loading stocks...";
+    private bool _isRecording;
+    private bool _isPaused;
+    private bool _isProcessing;
+    private bool _showPreview;
+    private bool _windowAlwaysOnTop;
+    private System.Windows.Threading.DispatcherTimer _stockDataTimer;
+    private System.Windows.Threading.DispatcherTimer _stockDisplayTimer;
+    private List<StockInfo> _currentStocks = new();
+    private int _currentStockIndex = 0;
+
+    public MainViewModel()
+    {
+        _settings = AppSettings.Load();
+        _windowAlwaysOnTop = _settings.WindowAlwaysOnTop;
+        _captureService = new ScreenCaptureService(_settings);
+        _recorderService = new ScreenRecorderService(_settings);
+        _stockService = new StockService();
+
+        _recorderService.StateChanged += OnRecordingStateChanged;
+        _recorderService.RecordingTimeUpdated += OnRecordingTimeUpdated;
+        _recorderService.RecordingCompleted += OnRecordingCompleted;
+        _recorderService.RecordingError += OnRecordingError;
+
+        CaptureScreenCommand = new RelayCommand(CaptureScreen);
+        CaptureRegionCommand = new RelayCommand(CaptureRegion);
+        CaptureWindowCommand = new RelayCommand(CaptureWindowInteractive);
+        
+        StartRecordingCommand = new AsyncRelayCommand(async () => await StartRecording(CaptureMode.FullScreen), () => !IsRecording && !IsProcessing);
+        StartRegionRecordingCommand = new AsyncRelayCommand(async () => await StartRecording(CaptureMode.Region), () => !IsRecording && !IsProcessing);
+        StartWindowRecordingCommand = new AsyncRelayCommand(async () => await StartRecording(CaptureMode.Window), () => !IsRecording && !IsProcessing);
+        
+        StopRecordingCommand = new AsyncRelayCommand(StopRecording, () => IsRecording && !IsProcessing);
+        PauseRecordingCommand = new RelayCommand(PauseRecording, () => IsRecording && !IsPaused && !IsProcessing);
+        ResumeRecordingCommand = new RelayCommand(ResumeRecording, () => IsPaused && !IsProcessing);
+        
+        SaveScreenshotCommand = new RelayCommand(SaveScreenshot, () => LastCapture != null && !IsProcessing);
+        CopyToClipboardCommand = new RelayCommand(CopyToClipboard, () => LastCapture != null && !IsProcessing);
+        OpenSaveFolderCommand = new RelayCommand(OpenSaveFolder);
+        OpenSettingsCommand = new RelayCommand(OpenSettings);
+        ToggleAlwaysOnTopCommand = new RelayCommand(ToggleAlwaysOnTop);
+        EditImageCommand = new RelayCommand(EditImage, () => LastCapture != null && !IsProcessing);
+
+        // Timer for fetching stock data (every 30 seconds)
+        _stockDataTimer = new System.Windows.Threading.DispatcherTimer();
+        _stockDataTimer.Interval = TimeSpan.FromSeconds(30);
+        _stockDataTimer.Tick += async (s, e) => await RefreshStockData();
+        _stockDataTimer.Start();
+
+        // Timer for rotating stock display (every 3 seconds)
+        _stockDisplayTimer = new System.Windows.Threading.DispatcherTimer();
+        _stockDisplayTimer.Interval = TimeSpan.FromSeconds(3);
+        _stockDisplayTimer.Tick += (s, e) => RotateTicker();
+        _stockDisplayTimer.Start();
+
+        // Initial update
+        _ = RefreshStockData();
+    }
+
+    private async Task RefreshStockData()
+    {
+        try
+        {
+            _currentStocks = await _stockService.GetStockDataAsync(_settings.StockSymbols);
+            if (_currentStocks.Count > 0 && StockTickerText == "Loading stocks...")
+            {
+                RotateTicker();
+            }
+        }
+        catch
+        {
+            StockTickerText = "Stock data unavailable";
+        }
+    }
+
+    private void RotateTicker()
+    {
+        if (_currentStocks.Count == 0) return;
+
+        _currentStockIndex = (_currentStockIndex + 1) % _currentStocks.Count;
+        var stock = _currentStocks[_currentStockIndex];
+        
+        var arrow = stock.Change >= 0 ? "↑" : "↓";
+        var sign = stock.Change >= 0 ? "+" : "";
+        
+        StockTickerText = $"{stock.Symbol}: {stock.Price:F2} {arrow} {sign}{stock.Change:F2} ({sign}{stock.ChangePercent:F2}%)  Open: {stock.Open:F2}  Prev: {stock.PreviousClose:F2}";
+    }
+
+    public string StockTickerText
+    {
+        get => _stockTickerText;
+        set => SetProperty(ref _stockTickerText, value);
+    }
+
+    public bool IsProcessing
+    {
+        get => _isProcessing;
+        set => SetProperty(ref _isProcessing, value);
+    }
+
+    public BitmapSource? LastCapture
+    {
+        get => _lastCapture;
+        set
+        {
+            if (SetProperty(ref _lastCapture, value))
+            {
+                ShowPreview = value != null;
+            }
+        }
+    }
+
+    public string StatusMessage
+    {
+        get => _statusMessage;
+        set => SetProperty(ref _statusMessage, value);
+    }
+
+    public string RecordingTime
+    {
+        get => _recordingTime;
+        set => SetProperty(ref _recordingTime, value);
+    }
+
+    public bool IsRecording
+    {
+        get => _isRecording;
+        set => SetProperty(ref _isRecording, value);
+    }
+
+    public bool IsPaused
+    {
+        get => _isPaused;
+        set => SetProperty(ref _isPaused, value);
+    }
+
+    public bool ShowPreview
+    {
+        get => _showPreview;
+        set => SetProperty(ref _showPreview, value);
+    }
+
+    public bool WindowAlwaysOnTop
+    {
+        get => _windowAlwaysOnTop;
+        set => SetProperty(ref _windowAlwaysOnTop, value);
+    }
+
+    public bool ShowStockTicker
+    {
+        get => _settings.ShowStockTicker;
+        set
+        {
+            if (_settings.ShowStockTicker != value)
+            {
+                _settings.ShowStockTicker = value;
+                OnPropertyChanged();
+                _settings.Save();
+            }
+        }
+    }
+
+    public AppSettings Settings => _settings;
+
+    public ICommand CaptureScreenCommand { get; }
+    public ICommand CaptureRegionCommand { get; }
+    public ICommand CaptureWindowCommand { get; }
+    public ICommand StartRecordingCommand { get; }
+    public ICommand StartRegionRecordingCommand { get; }
+    public ICommand StartWindowRecordingCommand { get; }
+    public ICommand StopRecordingCommand { get; }
+    public ICommand PauseRecordingCommand { get; }
+    public ICommand ResumeRecordingCommand { get; }
+    public ICommand SaveScreenshotCommand { get; }
+    public ICommand CopyToClipboardCommand { get; }
+    public ICommand OpenSaveFolderCommand { get; }
+    public ICommand OpenSettingsCommand { get; }
+    public ICommand ToggleAlwaysOnTopCommand { get; }
+    public ICommand EditImageCommand { get; }
+
+    private void CaptureScreen()
+    {
+        HideWindowAndExecute(() =>
+        {
+            try
+            {
+                LastCapture = _captureService.CaptureFullScreen();
+                StatusMessage = "Full screen captured";
+                ShowPreview = true;
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Capture failed: {ex.Message}";
+            }
+        });
+    }
+
+    private void CaptureRegion()
+    {
+        HideWindowAndExecute(() =>
+        {
+            var regionWindow = new Views.RegionSelectionWindow();
+            if (regionWindow.ShowDialog() == true && regionWindow.RegionSelected)
+            {
+                try
+                {
+                    LastCapture = _captureService.CaptureRegion(regionWindow.SelectedRegion);
+                    StatusMessage = "Region captured";
+                    ShowPreview = true;
+                }
+                catch (Exception ex)
+                {
+                    StatusMessage = $"Capture failed: {ex.Message}";
+                }
+            }
+        });
+    }
+
+    private void CaptureWindowInteractive()
+    {
+        HideWindowAndExecute(() =>
+        {
+            var overlay = new Views.WindowSelectionOverlay();
+            if (overlay.ShowDialog() == true && overlay.SelectedWindowHandle != IntPtr.Zero)
+            {
+                try
+                {
+                    LastCapture = _captureService.CaptureWindow(overlay.SelectedWindowHandle);
+                    StatusMessage = "Window captured";
+                    ShowPreview = true;
+                }
+                catch (Exception ex)
+                {
+                    StatusMessage = $"Capture failed: {ex.Message}";
+                }
+            }
+        });
+    }
+
+    private void HideWindowAndExecute(Action action)
+    {
+        // Debug check to see why it might be hiding
+        // Check both property and settings to be safe
+        if (WindowAlwaysOnTop || _settings.WindowAlwaysOnTop)
+        {
+            // If pinned, do NOT hide. Just execute.
+            action();
+            return;
+        }
+
+        var window = Application.Current.MainWindow;
+        var wasVisible = window?.Visibility == Visibility.Visible;
+        
+        if (wasVisible)
+        {
+            window?.Hide();
+            // Give time for window to hide
+            System.Threading.Thread.Sleep(200);
+        }
+        
+        action();
+        
+        if (wasVisible)
+        {
+            window?.Show();
+        }
+    }
+
+    private async Task StartRecording(CaptureMode mode)
+    {
+        if (!_recorderService.IsFFmpegAvailable)
+        {
+            MessageBox.Show(
+                "FFmpeg component is missing. Please ensure the application is correctly installed.",
+                "Recording Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            return;
+        }
+
+        try
+        {
+            System.Drawing.Rectangle? region = null;
+            IntPtr? windowHandle = null;
+            
+            // Respect AlwaysOnTop for recording too
+            var shouldHide = !WindowAlwaysOnTop && !_settings.WindowAlwaysOnTop;
+            var window = Application.Current.MainWindow;
+            var wasVisible = window?.Visibility == Visibility.Visible;
+            
+            if (mode == CaptureMode.Region)
+            {
+                if (wasVisible && shouldHide) window?.Hide();
+                
+                var regionWindow = new Views.RegionSelectionWindow();
+                var result = regionWindow.ShowDialog();
+                
+                if (wasVisible && shouldHide) window?.Show();
+                
+                if (result != true || !regionWindow.RegionSelected)
+                {
+                    return;
+                }
+                region = regionWindow.SelectedRegion;
+            }
+            else if (mode == CaptureMode.Window)
+            {
+                if (wasVisible && shouldHide) window?.Hide();
+                
+                var overlay = new Views.WindowSelectionOverlay();
+                var result = overlay.ShowDialog();
+                
+                if (wasVisible && shouldHide) window?.Show();
+                
+                if (result != true || overlay.SelectedWindowHandle == IntPtr.Zero)
+                {
+                    return;
+                }
+                windowHandle = overlay.SelectedWindowHandle;
+            }
+
+            RecordingTime = "00:00:00";
+            await _recorderService.StartRecordingAsync(region, windowHandle);
+            StatusMessage = "Recording started...";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Recording failed: {ex.Message}";
+        }
+    }
+
+    private async Task StopRecording()
+    {
+        IsProcessing = true;
+        StatusMessage = "Processing video...";
+        try
+        {
+            await _recorderService.StopRecordingAsync();
+            StatusMessage = "Recording stopped";
+        }
+        finally
+        {
+            IsProcessing = false;
+        }
+    }
+
+    private void PauseRecording()
+    {
+        _recorderService.PauseRecording();
+        StatusMessage = "Recording paused";
+    }
+
+    private void ResumeRecording()
+    {
+        _recorderService.ResumeRecording();
+        StatusMessage = "Recording resumed";
+    }
+
+    private void SaveScreenshot()
+    {
+        if (LastCapture == null) return;
+
+        try
+        {
+            var path = _captureService.SaveScreenshot(LastCapture);
+            StatusMessage = $"Saved: {path}";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Save failed: {ex.Message}";
+        }
+    }
+
+    private void CopyToClipboard()
+    {
+        if (LastCapture == null) return;
+
+        try
+        {
+            _captureService.CopyToClipboard(LastCapture);
+            StatusMessage = "Copied to clipboard";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Copy failed: {ex.Message}";
+        }
+    }
+
+    private void OpenSaveFolder()
+    {
+        try
+        {
+            Process.Start("explorer.exe", _settings.SavePath);
+        }
+        catch { }
+    }
+
+    private void OpenSettings()
+    {
+        var settingsWindow = new Views.SettingsWindow(_settings);
+        if (settingsWindow.ShowDialog() == true)
+        {
+            OnPropertyChanged(nameof(ShowStockTicker));
+            _ = RefreshStockData();
+        }
+    }
+
+    private void ToggleAlwaysOnTop()
+    {
+        WindowAlwaysOnTop = !WindowAlwaysOnTop;
+        _settings.WindowAlwaysOnTop = WindowAlwaysOnTop;
+        _settings.Save();
+        StatusMessage = WindowAlwaysOnTop ? "Window pinned (Always on Top)" : "Window unpinned";
+    }
+
+    private void EditImage()
+    {
+        if (LastCapture == null) return;
+
+        var editorWindow = new Views.ImageEditorWindow(LastCapture);
+        editorWindow.Owner = Application.Current.MainWindow;
+        
+        if (editorWindow.ShowDialog() == true && editorWindow.ImageEdited && editorWindow.EditedImage != null)
+        {
+            LastCapture = editorWindow.EditedImage;
+            StatusMessage = "Image edited";
+        }
+    }
+
+    private void OnRecordingStateChanged(object? sender, RecordingState state)
+    {
+        Application.Current.Dispatcher.Invoke(() =>
+        {
+            IsRecording = state == RecordingState.Recording || state == RecordingState.Paused;
+            IsPaused = state == RecordingState.Paused;
+        });
+    }
+
+    private void OnRecordingTimeUpdated(object? sender, TimeSpan elapsed)
+    {
+        Application.Current.Dispatcher.Invoke(() =>
+        {
+            RecordingTime = elapsed.ToString(@"hh\:mm\:ss");
+        });
+    }
+
+    private void OnRecordingCompleted(object? sender, string filePath)
+    {
+        Application.Current.Dispatcher.Invoke(() =>
+        {
+            StatusMessage = $"Recording saved: {filePath}";
+        });
+    }
+
+    private void OnRecordingError(object? sender, string error)
+    {
+        Application.Current.Dispatcher.Invoke(() =>
+        {
+            StatusMessage = error;
+            MessageBox.Show(error, "Recording Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        });
+    }
+}

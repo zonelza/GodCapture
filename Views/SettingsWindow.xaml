@@ -1,0 +1,214 @@
+<Window x:Class="ScreenCapture.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Settings" 
+        Height="550" Width="500"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource BackgroundBrush}">
+    
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <TextBlock Text="⚙ Settings" 
+                   FontSize="24" 
+                   FontWeight="SemiBold" 
+                   Foreground="{StaticResource TextPrimaryBrush}"
+                   Margin="0,0,0,24"/>
+
+        <!-- Settings Content -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                
+                <!-- Save Locations -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="📁 Save Locations" 
+                                   FontSize="14" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   Margin="0,0,0,16"/>
+                        
+                        <TextBlock Text="Screenshots folder:" 
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="13"
+                                   Margin="0,0,0,6"/>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="ScreenshotPathBox" 
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     IsReadOnly="True"/>
+                            <Button Grid.Column="1" 
+                                    Content="Browse" 
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Padding="12,8"
+                                    Margin="8,0,0,0"
+                                    Click="BrowseScreenshotPath_Click"/>
+                        </Grid>
+                        
+                        <TextBlock Text="Videos folder:" 
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="13"
+                                   Margin="0,0,0,6"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="VideoPathBox" 
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     IsReadOnly="True"/>
+                            <Button Grid.Column="1" 
+                                    Content="Browse" 
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Padding="12,8"
+                                    Margin="8,0,0,0"
+                                    Click="BrowseVideoPath_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Image Settings -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="🖼 Image Settings" 
+                                   FontSize="14" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   Margin="0,0,0,16"/>
+                        
+                        <TextBlock Text="Image format:" 
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="13"
+                                   Margin="0,0,0,6"/>
+                        <ComboBox x:Name="ImageFormatCombo" 
+                                  Style="{StaticResource ModernComboBoxStyle}"
+                                  Width="150"
+                                  HorizontalAlignment="Left">
+                            <ComboBoxItem Content="PNG" IsSelected="True"/>
+                            <ComboBoxItem Content="JPG"/>
+                            <ComboBoxItem Content="BMP"/>
+                            <ComboBoxItem Content="GIF"/>
+                        </ComboBox>
+                    </StackPanel>
+                </Border>
+
+                <!-- Video Settings -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="🎬 Video Settings" 
+                                   FontSize="14" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   Margin="0,0,0,16"/>
+                        
+                        <TextBlock Text="Frame rate (FPS):" 
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="13"
+                                   Margin="0,0,0,6"/>
+                        <ComboBox x:Name="FrameRateCombo" 
+                                  Style="{StaticResource ModernComboBoxStyle}"
+                                  Width="150"
+                                  HorizontalAlignment="Left"
+                                  Margin="0,0,0,12">
+                            <ComboBoxItem Content="15"/>
+                            <ComboBoxItem Content="24"/>
+                            <ComboBoxItem Content="30" IsSelected="True"/>
+                            <ComboBoxItem Content="60"/>
+                        </ComboBox>
+
+                        <TextBlock Text="Video quality:" 
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="13"
+                                   Margin="0,0,0,6"/>
+                        <ComboBox x:Name="VideoQualityCombo" 
+                                  Style="{StaticResource ModernComboBoxStyle}"
+                                  Width="150"
+                                  HorizontalAlignment="Left"
+                                  Margin="0,0,0,12">
+                            <ComboBoxItem Content="High"/>
+                            <ComboBoxItem Content="Medium" IsSelected="True"/>
+                            <ComboBoxItem Content="Low"/>
+                        </ComboBox>
+
+                        <TextBlock Text="Video format:" 
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="13"
+                                   Margin="0,0,0,6"/>
+                        <ComboBox x:Name="VideoFormatCombo" 
+                                  Style="{StaticResource ModernComboBoxStyle}"
+                                  Width="150"
+                                  HorizontalAlignment="Left"
+                                  Margin="0,0,0,12">
+                            <ComboBoxItem Content="MP4" IsSelected="True"/>
+                            <ComboBoxItem Content="MKV"/>
+                            <ComboBoxItem Content="AVI"/>
+                            <ComboBoxItem Content="GIF"/>
+                        </ComboBox>
+                        
+                        <CheckBox x:Name="IncludeCursorCheck" 
+                                  Content="Include cursor in capture"
+                                  Style="{StaticResource ModernCheckBoxStyle}"
+                                  Margin="0,0,0,8"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- General Settings -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="⚡ General" 
+                                   FontSize="14" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   Margin="0,0,0,16"/>
+                        
+                        <CheckBox x:Name="MinimizeToTrayCheck" 
+                                  Content="Minimize to system tray"
+                                  Style="{StaticResource ModernCheckBoxStyle}"
+                                  Margin="0,0,0,8"/>
+                        
+                        <CheckBox x:Name="StartMinimizedCheck" 
+                                  Content="Start minimized"
+                                  Style="{StaticResource ModernCheckBoxStyle}"
+                                  Margin="0,0,0,8"/>
+
+                        <CheckBox x:Name="ShowStockTickerCheck" 
+                                  Content="Show stock ticker"
+                                  Style="{StaticResource ModernCheckBoxStyle}"/>
+                        
+                        <TextBlock Text="Stock Symbols (comma separated):"  
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="13"
+                                   Margin="0,12,0,6"/>
+                        <TextBox x:Name="StockSymbolsBox" 
+                                 Style="{StaticResource ModernTextBoxStyle}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer Buttons -->
+        <StackPanel Grid.Row="2" 
+                    Orientation="Horizontal" 
+                    HorizontalAlignment="Right"
+                    Margin="0,24,0,0">
+            <Button Content="Cancel" 
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Width="100"
+                    Margin="0,0,12,0"
+                    Click="Cancel_Click"/>
+            <Button Content="Save" 
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    Width="100"
+                    Click="Save_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
