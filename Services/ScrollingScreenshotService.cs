@@ -5,6 +5,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Media.Imaging;
+using System.Windows.Forms;
 
 namespace ScreenCapture.Services;
 
@@ -19,9 +20,28 @@ public class ScrollingScreenshotService
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+
+    [DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr FindWindowEx(IntPtr parentHandle, IntPtr childAfter, string className, string windowTitle);
+
     private const uint WM_VSCROLL = 0x0115;
+    private const uint WM_KEYDOWN = 0x0100;
+    private const uint WM_KEYUP = 0x0101;
+    private const uint VK_NEXT = 0x22; // Page Down key
+    private const uint VK_PRIOR = 0x21; // Page Up key
     private const uint SB_PAGEDOWN = 3;
-    private const uint SB_PAGEUP = 2;
+    private const uint SB_LINEDOWN = 1;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct RECT
@@ -38,8 +58,9 @@ public class ScrollingScreenshotService
         
         try
         {
-            SetForegroundWindow(windowHandle);
-            Thread.Sleep(500);
+            // Force window to foreground
+            ForceForegroundWindow(windowHandle);
+            Thread.Sleep(800);
 
             GetWindowRect(windowHandle, out RECT rect);
             int width = rect.Right - rect.Left;
@@ -54,8 +75,9 @@ public class ScrollingScreenshotService
 
             while (scrollCount < maxScrolls)
             {
-                SendMessage(windowHandle, WM_VSCROLL, (IntPtr)SB_PAGEDOWN, IntPtr.Zero);
-                Thread.Sleep(300);
+                // Try multiple scroll methods
+                bool scrolled = TryScrollWindow(windowHandle);
+                Thread.Sleep(500);
 
                 var newCapture = CaptureWindow(windowHandle);
                 
@@ -78,6 +100,57 @@ public class ScrollingScreenshotService
             {
                 bmp?.Dispose();
             }
+        }
+    }
+
+    private void ForceForegroundWindow(IntPtr hWnd)
+    {
+        uint foreThread = GetWindowThreadProcessId(GetForegroundWindow(), out _);
+        uint appThread = GetCurrentThreadId();
+
+        if (foreThread != appThread)
+        {
+            AttachThreadInput(foreThread, appThread, true);
+            SetForegroundWindow(hWnd);
+            AttachThreadInput(foreThread, appThread, false);
+        }
+        else
+        {
+            SetForegroundWindow(hWnd);
+        }
+    }
+
+    private bool TryScrollWindow(IntPtr windowHandle)
+    {
+        try
+        {
+            // Method 1: Use SendKeys (most reliable for most applications)
+            SendKeys.SendWait("{PGDN}");
+            Thread.Sleep(100);
+            
+            // Method 2: Send Page Down key message
+            SendMessage(windowHandle, WM_KEYDOWN, (IntPtr)VK_NEXT, IntPtr.Zero);
+            Thread.Sleep(50);
+            SendMessage(windowHandle, WM_KEYUP, (IntPtr)VK_NEXT, IntPtr.Zero);
+            
+            // Method 3: Send scroll message
+            SendMessage(windowHandle, WM_VSCROLL, (IntPtr)SB_PAGEDOWN, IntPtr.Zero);
+            
+            // Method 4: Try to find and scroll child windows
+            IntPtr child = FindWindowEx(windowHandle, IntPtr.Zero, null, null);
+            if (child != IntPtr.Zero)
+            {
+                SendMessage(child, WM_VSCROLL, (IntPtr)SB_PAGEDOWN, IntPtr.Zero);
+                SendMessage(child, WM_KEYDOWN, (IntPtr)VK_NEXT, IntPtr.Zero);
+                Thread.Sleep(50);
+                SendMessage(child, WM_KEYUP, (IntPtr)VK_NEXT, IntPtr.Zero);
+            }
+            
+            return true;
+        }
+        catch
+        {
+            return false;
         }
     }
 
