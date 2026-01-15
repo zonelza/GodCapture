@@ -62,6 +62,10 @@ public class ScrollingScreenshotService
             ForceForegroundWindow(windowHandle);
             Thread.Sleep(800);
 
+            // Scroll to top first
+            ScrollToTop(windowHandle);
+            Thread.Sleep(1000);
+
             GetWindowRect(windowHandle, out RECT rect);
             int width = rect.Right - rect.Left;
             int height = rect.Bottom - rect.Top;
@@ -71,7 +75,7 @@ public class ScrollingScreenshotService
 
             int scrollCount = 0;
             int maxScrolls = 50;
-            int overlapHeight = height / 4;
+            int overlapHeight = height / 3; // Reduce overlap for better matching
 
             while (scrollCount < maxScrolls)
             {
@@ -118,6 +122,28 @@ public class ScrollingScreenshotService
         {
             SetForegroundWindow(hWnd);
         }
+    }
+
+    private void ScrollToTop(IntPtr windowHandle)
+    {
+        // Try multiple methods to scroll to top
+        for (int i = 0; i < 20; i++)
+        {
+            // Method 1: Ctrl+Home
+            SendKeys.SendWait("^{HOME}");
+            Thread.Sleep(100);
+        }
+        
+        // Method 2: Send Page Up multiple times
+        for (int i = 0; i < 10; i++)
+        {
+            SendKeys.SendWait("{PGUP}");
+            Thread.Sleep(100);
+        }
+        
+        // Method 3: Send Home key
+        SendKeys.SendWait("{HOME}");
+        Thread.Sleep(200);
     }
 
     private bool TryScrollWindow(IntPtr windowHandle)
@@ -246,10 +272,24 @@ public class ScrollingScreenshotService
     {
         int bestOverlap = 0;
         double bestScore = double.MaxValue;
-        int minOverlap = Math.Min(50, maxOverlap / 2);
+        int minOverlap = Math.Min(30, maxOverlap / 4); // Start from smaller overlap
 
-        // Search for best overlap position
-        for (int overlap = minOverlap; overlap <= maxOverlap; overlap += 5)
+        // Coarse search with larger step
+        for (int overlap = minOverlap; overlap <= maxOverlap; overlap += 10)
+        {
+            double score = CalculateOverlapDifference(img1, img2, overlap);
+            if (score < bestScore)
+            {
+                bestScore = score;
+                bestOverlap = overlap;
+            }
+        }
+
+        // Fine search around best position
+        int searchStart = Math.Max(minOverlap, bestOverlap - 15);
+        int searchEnd = Math.Min(maxOverlap, bestOverlap + 15);
+        
+        for (int overlap = searchStart; overlap <= searchEnd; overlap += 2)
         {
             double score = CalculateOverlapDifference(img1, img2, overlap);
             if (score < bestScore)
@@ -271,11 +311,14 @@ public class ScrollingScreenshotService
         
         long totalDiff = 0;
         int pixelCount = 0;
-        int step = Math.Max(1, img1.Width / 100); // Sample every N pixels for performance
+        
+        // Use finer sampling for better accuracy
+        int stepX = Math.Max(1, img1.Width / 200);
+        int stepY = Math.Max(1, overlap / 50);
 
-        for (int y = 0; y < overlap; y++)
+        for (int y = 0; y < overlap; y += stepY)
         {
-            for (int x = 0; x < img1.Width; x += step)
+            for (int x = 0; x < img1.Width; x += stepX)
             {
                 var pixel1 = img1.GetPixel(x, startY1 + y);
                 var pixel2 = img2.GetPixel(x, startY2 + y);
