@@ -161,6 +161,14 @@
                                     </StackPanel>
                                 </Button>
                             </Grid>
+                            
+                            <!-- Scrolling Screenshot Option -->
+                            <CheckBox x:Name="ScrollingScreenshotCheckBox"
+                                      Content="Enable scrolling screenshot (for Window capture)"
+                                      IsChecked="{Binding EnableScrollingScreenshot}"
+                                      Foreground="{StaticResource TextSecondaryBrush}"
+                                      Margin="0,16,0,0"
+                                      ToolTip="Automatically scroll and capture the entire window content"/>
                         </StackPanel>
                     </Border>
 

@@ -19,6 +19,7 @@ public class MainViewModel : BaseViewModel
     private readonly ScreenCaptureService _captureService;
     private readonly ScreenRecorderService _recorderService;
     private readonly StockService _stockService;
+    private readonly ScrollingScreenshotService _scrollingScreenshotService;
     private readonly AppSettings _settings;
 
     private BitmapSource? _lastCapture;
@@ -33,6 +34,7 @@ public class MainViewModel : BaseViewModel
     private bool _isProcessing;
     private bool _showPreview;
     private bool _windowAlwaysOnTop;
+    private bool _enableScrollingScreenshot;
     private System.Windows.Threading.DispatcherTimer _stockDataTimer;
     private System.Windows.Threading.DispatcherTimer _stockDisplayTimer;
     private List<StockInfo> _currentStocks = new();
@@ -45,6 +47,7 @@ public class MainViewModel : BaseViewModel
         _captureService = new ScreenCaptureService(_settings);
         _recorderService = new ScreenRecorderService(_settings);
         _stockService = new StockService();
+        _scrollingScreenshotService = new ScrollingScreenshotService();
 
         _recorderService.StateChanged += OnRecordingStateChanged;
         _recorderService.RecordingTimeUpdated += OnRecordingTimeUpdated;
@@ -193,6 +196,12 @@ public class MainViewModel : BaseViewModel
         set => SetProperty(ref _windowAlwaysOnTop, value);
     }
 
+    public bool EnableScrollingScreenshot
+    {
+        get => _enableScrollingScreenshot;
+        set => SetProperty(ref _enableScrollingScreenshot, value);
+    }
+
     public bool ShowStockTicker
     {
         get => _settings.ShowStockTicker;
@@ -276,8 +285,17 @@ public class MainViewModel : BaseViewModel
             {
                 try
                 {
-                    LastCapture = _captureService.CaptureWindow(overlay.SelectedWindowHandle);
-                    StatusMessage = "Window captured";
+                    if (EnableScrollingScreenshot)
+                    {
+                        StatusMessage = "Capturing scrolling window...";
+                        LastCapture = _scrollingScreenshotService.CaptureScrollingWindow(overlay.SelectedWindowHandle);
+                        StatusMessage = "Scrolling window captured";
+                    }
+                    else
+                    {
+                        LastCapture = _captureService.CaptureWindow(overlay.SelectedWindowHandle);
+                        StatusMessage = "Window captured";
+                    }
                     IsImagePreview = true;
                     IsVideoPreview = false;
                     ShowPreview = true;
