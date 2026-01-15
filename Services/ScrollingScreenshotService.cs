@@ -205,28 +205,91 @@ public class ScrollingScreenshotService
         if (images.Count == 1) return new Bitmap(images[0]);
 
         int width = images[0].Width;
-        int totalHeight = images[0].Height;
-
-        for (int i = 1; i < images.Count; i++)
+        
+        // Calculate actual overlap for each pair of images
+        var actualOverlaps = new List<int>();
+        for (int i = 0; i < images.Count - 1; i++)
         {
-            totalHeight += images[i].Height - overlapHeight;
+            int overlap = FindBestOverlap(images[i], images[i + 1], overlapHeight);
+            actualOverlaps.Add(overlap);
+        }
+
+        // Calculate total height with actual overlaps
+        int totalHeight = images[0].Height;
+        for (int i = 0; i < actualOverlaps.Count; i++)
+        {
+            totalHeight += images[i + 1].Height - actualOverlaps[i];
         }
 
         var result = new Bitmap(width, totalHeight);
         using (var graphics = Graphics.FromImage(result))
         {
+            graphics.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceCopy;
+            graphics.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.HighQuality;
+            
             int currentY = 0;
             graphics.DrawImage(images[0], 0, currentY);
-            currentY += images[0].Height - overlapHeight;
+            currentY += images[0].Height;
 
-            for (int i = 1; i < images.Count; i++)
+            for (int i = 0; i < actualOverlaps.Count; i++)
             {
-                graphics.DrawImage(images[i], 0, currentY);
-                currentY += images[i].Height - overlapHeight;
+                currentY -= actualOverlaps[i];
+                graphics.DrawImage(images[i + 1], 0, currentY);
+                currentY += images[i + 1].Height;
             }
         }
 
         return result;
+    }
+
+    private int FindBestOverlap(Bitmap img1, Bitmap img2, int maxOverlap)
+    {
+        int bestOverlap = 0;
+        double bestScore = double.MaxValue;
+        int minOverlap = Math.Min(50, maxOverlap / 2);
+
+        // Search for best overlap position
+        for (int overlap = minOverlap; overlap <= maxOverlap; overlap += 5)
+        {
+            double score = CalculateOverlapDifference(img1, img2, overlap);
+            if (score < bestScore)
+            {
+                bestScore = score;
+                bestOverlap = overlap;
+            }
+        }
+
+        return bestOverlap;
+    }
+
+    private double CalculateOverlapDifference(Bitmap img1, Bitmap img2, int overlap)
+    {
+        if (overlap > img1.Height || overlap > img2.Height) return double.MaxValue;
+
+        int startY1 = img1.Height - overlap;
+        int startY2 = 0;
+        
+        long totalDiff = 0;
+        int pixelCount = 0;
+        int step = Math.Max(1, img1.Width / 100); // Sample every N pixels for performance
+
+        for (int y = 0; y < overlap; y++)
+        {
+            for (int x = 0; x < img1.Width; x += step)
+            {
+                var pixel1 = img1.GetPixel(x, startY1 + y);
+                var pixel2 = img2.GetPixel(x, startY2 + y);
+
+                int diff = Math.Abs(pixel1.R - pixel2.R) +
+                          Math.Abs(pixel1.G - pixel2.G) +
+                          Math.Abs(pixel1.B - pixel2.B);
+                
+                totalDiff += diff;
+                pixelCount++;
+            }
+        }
+
+        return pixelCount > 0 ? (double)totalDiff / pixelCount : double.MaxValue;
     }
 
     private BitmapSource ConvertToBitmapSource(Bitmap bitmap)
