@@ -75,16 +75,17 @@ public class ScrollingScreenshotService
 
             int scrollCount = 0;
             int maxScrolls = 50;
-            int overlapHeight = height / 3; // Reduce overlap for better matching
+            int overlapHeight = height / 2; // Use larger overlap to avoid missing content
 
             while (scrollCount < maxScrolls)
             {
                 // Try multiple scroll methods
                 bool scrolled = TryScrollWindow(windowHandle);
-                Thread.Sleep(500);
+                Thread.Sleep(600);
 
                 var newCapture = CaptureWindow(windowHandle);
                 
+                // Check if we've reached the bottom (images are very similar)
                 if (ImagesAreSimilar(screenshots[screenshots.Count - 1], newCapture, overlapHeight))
                 {
                     newCapture.Dispose();
@@ -126,24 +127,34 @@ public class ScrollingScreenshotService
 
     private void ScrollToTop(IntPtr windowHandle)
     {
-        // Try multiple methods to scroll to top
-        for (int i = 0; i < 20; i++)
+        // Ensure window has focus
+        SetForegroundWindow(windowHandle);
+        Thread.Sleep(300);
+        
+        // Method 1: Ctrl+Home (most reliable for documents and browsers)
+        for (int i = 0; i < 5; i++)
         {
-            // Method 1: Ctrl+Home
             SendKeys.SendWait("^{HOME}");
-            Thread.Sleep(100);
+            Thread.Sleep(200);
         }
         
-        // Method 2: Send Page Up multiple times
+        // Method 2: Send Home key multiple times
         for (int i = 0; i < 10; i++)
         {
-            SendKeys.SendWait("{PGUP}");
-            Thread.Sleep(100);
+            SendKeys.SendWait("{HOME}");
+            Thread.Sleep(150);
         }
         
-        // Method 3: Send Home key
-        SendKeys.SendWait("{HOME}");
-        Thread.Sleep(200);
+        // Method 3: Page Up as backup
+        for (int i = 0; i < 15; i++)
+        {
+            SendKeys.SendWait("{PGUP}");
+            Thread.Sleep(150);
+        }
+        
+        // Final Ctrl+Home
+        SendKeys.SendWait("^{HOME}");
+        Thread.Sleep(500);
     }
 
     private bool TryScrollWindow(IntPtr windowHandle)
@@ -232,19 +243,12 @@ public class ScrollingScreenshotService
 
         int width = images[0].Width;
         
-        // Calculate actual overlap for each pair of images
-        var actualOverlaps = new List<int>();
-        for (int i = 0; i < images.Count - 1; i++)
-        {
-            int overlap = FindBestOverlap(images[i], images[i + 1], overlapHeight);
-            actualOverlaps.Add(overlap);
-        }
-
-        // Calculate total height with actual overlaps
+        // Use conservative fixed overlap to avoid missing content
+        // Each image overlaps by overlapHeight pixels with the previous one
         int totalHeight = images[0].Height;
-        for (int i = 0; i < actualOverlaps.Count; i++)
+        for (int i = 1; i < images.Count; i++)
         {
-            totalHeight += images[i + 1].Height - actualOverlaps[i];
+            totalHeight += images[i].Height - overlapHeight;
         }
 
         var result = new Bitmap(width, totalHeight);
@@ -252,16 +256,19 @@ public class ScrollingScreenshotService
         {
             graphics.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceCopy;
             graphics.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.HighQuality;
+            graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
             
             int currentY = 0;
+            
+            // Draw first image
             graphics.DrawImage(images[0], 0, currentY);
-            currentY += images[0].Height;
+            currentY += images[0].Height - overlapHeight;
 
-            for (int i = 0; i < actualOverlaps.Count; i++)
+            // Draw remaining images with fixed overlap
+            for (int i = 1; i < images.Count; i++)
             {
-                currentY -= actualOverlaps[i];
-                graphics.DrawImage(images[i + 1], 0, currentY);
-                currentY += images[i + 1].Height;
+                graphics.DrawImage(images[i], 0, currentY);
+                currentY += images[i].Height - overlapHeight;
             }
         }
 
