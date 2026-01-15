@@ -4,44 +4,25 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Windows.Forms; // Ensure UseWindowsForms is enabled in csproj
 using System.Windows.Media.Imaging;
-using System.Windows.Forms;
 
 namespace ScreenCapture.Services;
 
 public class ScrollingScreenshotService
 {
+    // P/Invoke definitions
     [DllImport("user32.dll")]
     private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
     [DllImport("user32.dll")]
-    private static extern IntPtr GetForegroundWindow();
+    private static extern bool SetCursorPos(int X, int Y);
 
     [DllImport("user32.dll")]
-    private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
-
-    [DllImport("kernel32.dll")]
-    private static extern uint GetCurrentThreadId();
-
-    [DllImport("user32.dll")]
-    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr FindWindowEx(IntPtr parentHandle, IntPtr childAfter, string className, string windowTitle);
-
-    private const uint WM_VSCROLL = 0x0115;
-    private const uint WM_KEYDOWN = 0x0100;
-    private const uint WM_KEYUP = 0x0101;
-    private const uint VK_NEXT = 0x22; // Page Down key
-    private const uint VK_PRIOR = 0x21; // Page Up key
-    private const uint SB_PAGEDOWN = 3;
-    private const uint SB_LINEDOWN = 1;
+    private static extern void mouse_event(uint dwFlags, uint dx, uint dy, int dwData, int dwExtraInfo);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct RECT
@@ -52,143 +33,101 @@ public class ScrollingScreenshotService
         public int Bottom;
     }
 
+    private const uint MOUSEEVENTF_WHEEL = 0x0800;
+    private const int WHEEL_DELTA = 120;
+
     public BitmapSource CaptureScrollingWindow(IntPtr windowHandle)
     {
-        var screenshots = new List<Bitmap>();
-        
+        var captures = new List<Bitmap>();
+        var offsets = new List<int>();
+
         try
         {
-            // Force window to foreground
-            ForceForegroundWindow(windowHandle);
-            Thread.Sleep(800);
+            // 1. Activate window and move mouse to center
+            PrepareWindow(windowHandle);
 
-            // Scroll to top first
-            ScrollToTop(windowHandle);
-            Thread.Sleep(1000);
+            // 2. Scroll to top
+            ScrollToTop();
 
-            GetWindowRect(windowHandle, out RECT rect);
-            int width = rect.Right - rect.Left;
-            int height = rect.Bottom - rect.Top;
-
+            // 3. Capture loop
             var firstCapture = CaptureWindow(windowHandle);
-            screenshots.Add(firstCapture);
+            captures.Add(firstCapture);
+            offsets.Add(0);
 
-            int scrollCount = 0;
             int maxScrolls = 50;
-            int overlapHeight = height / 2; // Use larger overlap to avoid missing content
+            int scrollCount = 0;
+            int currentTotalHeight = firstCapture.Height;
+
+            // Keep track of the last valid capture to compare against
+            Bitmap lastCapture = firstCapture;
 
             while (scrollCount < maxScrolls)
             {
-                // Try multiple scroll methods
-                bool scrolled = TryScrollWindow(windowHandle);
-                Thread.Sleep(600);
+                // Scroll down
+                PerformScrollDown();
+                Thread.Sleep(600); // Wait for scroll animation/rendering
 
-                var newCapture = CaptureWindow(windowHandle);
-                
-                // Check if we've reached the bottom (images are very similar)
-                if (ImagesAreSimilar(screenshots[screenshots.Count - 1], newCapture, overlapHeight))
+                var currentCapture = CaptureWindow(windowHandle);
+
+                // Calculate scroll distance (offset)
+                int dy = CalculateScrollDistance(lastCapture, currentCapture);
+
+                // If offset is 0 or very small, we haven't moved (end of content)
+                if (dy <= 0)
                 {
-                    newCapture.Dispose();
+                    currentCapture.Dispose();
                     break;
                 }
 
-                screenshots.Add(newCapture);
+                captures.Add(currentCapture);
+                offsets.Add(dy);
+
+                lastCapture = currentCapture;
                 scrollCount++;
             }
 
-            var stitched = StitchImages(screenshots, overlapHeight);
-            return ConvertToBitmapSource(stitched);
+            // 4. Stitch images
+            return StitchImages(captures, offsets);
         }
         finally
         {
-            foreach (var bmp in screenshots)
+            // Cleanup
+            foreach (var bmp in captures)
             {
                 bmp?.Dispose();
             }
         }
     }
 
-    private void ForceForegroundWindow(IntPtr hWnd)
+    private void PrepareWindow(IntPtr hWnd)
     {
-        uint foreThread = GetWindowThreadProcessId(GetForegroundWindow(), out _);
-        uint appThread = GetCurrentThreadId();
+        SetForegroundWindow(hWnd);
+        Thread.Sleep(300);
 
-        if (foreThread != appThread)
+        if (GetWindowRect(hWnd, out RECT rect))
         {
-            AttachThreadInput(foreThread, appThread, true);
-            SetForegroundWindow(hWnd);
-            AttachThreadInput(foreThread, appThread, false);
+            int centerX = rect.Left + (rect.Right - rect.Left) / 2;
+            int centerY = rect.Top + (rect.Bottom - rect.Top) / 2;
+            SetCursorPos(centerX, centerY);
         }
-        else
-        {
-            SetForegroundWindow(hWnd);
-        }
+        Thread.Sleep(200);
     }
 
-    private void ScrollToTop(IntPtr windowHandle)
+    private void ScrollToTop()
     {
-        // Ensure window has focus
-        SetForegroundWindow(windowHandle);
-        Thread.Sleep(300);
-        
-        // Method 1: Ctrl+Home (most reliable for documents and browsers)
-        for (int i = 0; i < 5; i++)
-        {
-            SendKeys.SendWait("^{HOME}");
-            Thread.Sleep(200);
-        }
-        
-        // Method 2: Send Home key multiple times
-        for (int i = 0; i < 10; i++)
-        {
-            SendKeys.SendWait("{HOME}");
-            Thread.Sleep(150);
-        }
-        
-        // Method 3: Page Up as backup
+        // Vigorously scroll up
         for (int i = 0; i < 15; i++)
         {
-            SendKeys.SendWait("{PGUP}");
-            Thread.Sleep(150);
+            mouse_event(MOUSEEVENTF_WHEEL, 0, 0, 120 * 5, 0); // Scroll up 5 clicks
+            Thread.Sleep(50);
         }
-        
-        // Final Ctrl+Home
-        SendKeys.SendWait("^{HOME}");
-        Thread.Sleep(500);
+        Thread.Sleep(1000); // Give it time to settle
     }
 
-    private bool TryScrollWindow(IntPtr windowHandle)
+    private void PerformScrollDown()
     {
-        try
-        {
-            // Method 1: Use SendKeys (most reliable for most applications)
-            SendKeys.SendWait("{PGDN}");
-            Thread.Sleep(100);
-            
-            // Method 2: Send Page Down key message
-            SendMessage(windowHandle, WM_KEYDOWN, (IntPtr)VK_NEXT, IntPtr.Zero);
-            Thread.Sleep(50);
-            SendMessage(windowHandle, WM_KEYUP, (IntPtr)VK_NEXT, IntPtr.Zero);
-            
-            // Method 3: Send scroll message
-            SendMessage(windowHandle, WM_VSCROLL, (IntPtr)SB_PAGEDOWN, IntPtr.Zero);
-            
-            // Method 4: Try to find and scroll child windows
-            IntPtr child = FindWindowEx(windowHandle, IntPtr.Zero, null, null);
-            if (child != IntPtr.Zero)
-            {
-                SendMessage(child, WM_VSCROLL, (IntPtr)SB_PAGEDOWN, IntPtr.Zero);
-                SendMessage(child, WM_KEYDOWN, (IntPtr)VK_NEXT, IntPtr.Zero);
-                Thread.Sleep(50);
-                SendMessage(child, WM_KEYUP, (IntPtr)VK_NEXT, IntPtr.Zero);
-            }
-            
-            return true;
-        }
-        catch
-        {
-            return false;
-        }
+        // Scroll down a moderate amount (e.g., 3 clicks)
+        mouse_event(MOUSEEVENTF_WHEEL, 0, 0, -120 * 3, 0);
     }
 
     private Bitmap CaptureWindow(IntPtr windowHandle)
@@ -196,6 +135,10 @@ public class ScrollingScreenshotService
         GetWindowRect(windowHandle, out RECT rect);
         int width = rect.Right - rect.Left;
         int height = rect.Bottom - rect.Top;
+
+        // Sanity check
+        width = Math.Max(1, width);
+        height = Math.Max(1, height);
 
         var bitmap = new Bitmap(width, height);
         using (var graphics = Graphics.FromImage(bitmap))
@@ -205,141 +148,125 @@ public class ScrollingScreenshotService
         return bitmap;
     }
 
-    private bool ImagesAreSimilar(Bitmap img1, Bitmap img2, int compareHeight)
+    /// <summary>
+    /// Calculates how many pixels the content moved UP (so we scrolled DOWN).
+    /// Returns dy such that img1[dy] matches img2[0].
+    /// </summary>
+    private int CalculateScrollDistance(Bitmap img1, Bitmap img2)
     {
-        if (img1.Width != img2.Width) return false;
+        if (img1.Width != img2.Width || img1.Height != img2.Height) return 0;
 
-        int startY1 = Math.Max(0, img1.Height - compareHeight);
-        int startY2 = 0;
-        int height = Math.Min(compareHeight, img1.Height);
+        int width = img1.Width;
+        int height = img1.Height;
 
-        int differences = 0;
-        int threshold = (int)(img1.Width * height * 0.05);
+        // We assume we scrolled down, so img2 shows content that was below img1.
+        // But since we only scroll a bit (3 clicks), img2 overlaps significantly with img1.
+        // img2's Top (row 0) should match some row 'y' in img1.
+        // If matches at 'y', then 'y' is the distance we scrolled.
 
-        for (int y = 0; y < height; y++)
+        // Optimize: Check only reasonable range.
+        // We scrolled 3 clicks. Each click is usually ~30-50 pixels. So ~100-200 pixels.
+        // But it varies. Let's check from y=10 to y=height/2.
+
+        // Sampling columns for performance
+        int[] sampleCols = { width / 4, width / 2, width * 3 / 4 };
+
+        for (int y = 10; y < height - 10; y++)
         {
-            for (int x = 0; x < img1.Width; x++)
-            {
-                var pixel1 = img1.GetPixel(x, startY1 + y);
-                var pixel2 = img2.GetPixel(x, startY2 + y);
+            bool match = true;
 
-                if (Math.Abs(pixel1.R - pixel2.R) > 10 ||
-                    Math.Abs(pixel1.G - pixel2.G) > 10 ||
-                    Math.Abs(pixel1.B - pixel2.B) > 10)
+            // Check sample columns first
+            foreach (int x in sampleCols)
+            {
+                Color c1 = img1.GetPixel(x, y);
+                Color c2 = img2.GetPixel(x, 0);
+
+                if (!ColorsMatch(c1, c2))
                 {
-                    differences++;
-                    if (differences > threshold) return false;
+                    match = false;
+                    break;
+                }
+            }
+
+            if (match)
+            {
+                // Verify with a full row check
+                if (CheckRowMatch(img1, y, img2, 0))
+                {
+                    // Also verify a second row to avoid false positives (e.g. solid background)
+                    // Check row 10 in img2 matches row y+10 in img1
+                    if (y + 10 < height && CheckRowMatch(img1, y + 10, img2, 10))
+                    {
+                        return y;
+                    }
                 }
             }
         }
 
+        return 0; // No match found
+    }
+
+    private bool CheckRowMatch(Bitmap img1, int y1, Bitmap img2, int y2)
+    {
+        int width = img1.Width;
+        // Check every Nth pixel
+        int step = Math.Max(1, width / 50);
+
+        for (int x = 0; x < width; x += step)
+        {
+            Color c1 = img1.GetPixel(x, y1);
+            Color c2 = img2.GetPixel(x, y2);
+            if (!ColorsMatch(c1, c2)) return false;
+        }
         return true;
     }
 
-    private Bitmap StitchImages(List<Bitmap> images, int overlapHeight)
+    private bool ColorsMatch(Color c1, Color c2)
     {
-        if (images.Count == 0) return null;
-        if (images.Count == 1) return new Bitmap(images[0]);
+        return Math.Abs(c1.R - c2.R) <= 10 &&
+               Math.Abs(c1.G - c2.G) <= 10 &&
+               Math.Abs(c1.B - c2.B) <= 10;
+    }
 
-        int width = images[0].Width;
-        
-        // Use conservative fixed overlap to avoid missing content
-        // Each image overlaps by overlapHeight pixels with the previous one
-        int totalHeight = images[0].Height;
-        for (int i = 1; i < images.Count; i++)
+    private BitmapSource StitchImages(List<Bitmap> captures, List<int> offsets)
+    {
+        if (captures.Count == 0) return null;
+
+        int width = captures[0].Width;
+
+        // Calculate total height
+        // Image 0 is at 0.
+        // Image 1 is at offsets[1] (relative to Img 0)
+        // Image 2 is at offsets[1] + offsets[2] (relative to Img 0)
+
+        int totalHeight = captures[0].Height;
+        int currentY = 0;
+
+        var absOffsets = new List<int>();
+        absOffsets.Add(0);
+
+        for (int i = 1; i < offsets.Count; i++)
         {
-            totalHeight += images[i].Height - overlapHeight;
+            currentY += offsets[i];
+            absOffsets.Add(currentY);
         }
+
+        // The last image ends at last_abs_offset + height
+        totalHeight = absOffsets[absOffsets.Count - 1] + captures[captures.Count - 1].Height;
 
         var result = new Bitmap(width, totalHeight);
-        using (var graphics = Graphics.FromImage(result))
+        using (var g = Graphics.FromImage(result))
         {
-            graphics.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceCopy;
-            graphics.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.HighQuality;
-            graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            
-            int currentY = 0;
-            
-            // Draw first image
-            graphics.DrawImage(images[0], 0, currentY);
-            currentY += images[0].Height - overlapHeight;
+            // Fill with background just in case
+            g.Clear(Color.White);
 
-            // Draw remaining images with fixed overlap
-            for (int i = 1; i < images.Count; i++)
+            for (int i = 0; i < captures.Count; i++)
             {
-                graphics.DrawImage(images[i], 0, currentY);
-                currentY += images[i].Height - overlapHeight;
+                g.DrawImage(captures[i], 0, absOffsets[i]);
             }
         }
 
-        return result;
-    }
-
-    private int FindBestOverlap(Bitmap img1, Bitmap img2, int maxOverlap)
-    {
-        int bestOverlap = 0;
-        double bestScore = double.MaxValue;
-        int minOverlap = Math.Min(30, maxOverlap / 4); // Start from smaller overlap
-
-        // Coarse search with larger step
-        for (int overlap = minOverlap; overlap <= maxOverlap; overlap += 10)
-        {
-            double score = CalculateOverlapDifference(img1, img2, overlap);
-            if (score < bestScore)
-            {
-                bestScore = score;
-                bestOverlap = overlap;
-            }
-        }
-
-        // Fine search around best position
-        int searchStart = Math.Max(minOverlap, bestOverlap - 15);
-        int searchEnd = Math.Min(maxOverlap, bestOverlap + 15);
-        
-        for (int overlap = searchStart; overlap <= searchEnd; overlap += 2)
-        {
-            double score = CalculateOverlapDifference(img1, img2, overlap);
-            if (score < bestScore)
-            {
-                bestScore = score;
-                bestOverlap = overlap;
-            }
-        }
-
-        return bestOverlap;
-    }
-
-    private double CalculateOverlapDifference(Bitmap img1, Bitmap img2, int overlap)
-    {
-        if (overlap > img1.Height || overlap > img2.Height) return double.MaxValue;
-
-        int startY1 = img1.Height - overlap;
-        int startY2 = 0;
-        
-        long totalDiff = 0;
-        int pixelCount = 0;
-        
-        // Use finer sampling for better accuracy
-        int stepX = Math.Max(1, img1.Width / 200);
-        int stepY = Math.Max(1, overlap / 50);
-
-        for (int y = 0; y < overlap; y += stepY)
-        {
-            for (int x = 0; x < img1.Width; x += stepX)
-            {
-                var pixel1 = img1.GetPixel(x, startY1 + y);
-                var pixel2 = img2.GetPixel(x, startY2 + y);
-
-                int diff = Math.Abs(pixel1.R - pixel2.R) +
-                          Math.Abs(pixel1.G - pixel2.G) +
-                          Math.Abs(pixel1.B - pixel2.B);
-                
-                totalDiff += diff;
-                pixelCount++;
-            }
-        }
-
-        return pixelCount > 0 ? (double)totalDiff / pixelCount : double.MaxValue;
+        return ConvertToBitmapSource(result);
     }
 
     private BitmapSource ConvertToBitmapSource(Bitmap bitmap)
