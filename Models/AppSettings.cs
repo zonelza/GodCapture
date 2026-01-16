@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text.Json;
 
-namespace ScreenCapture.Models;
+namespace GodCapture.Models;
 
 public class AppSettings
 {

@@ -1,6 +1,6 @@
 using System.Windows.Media.Imaging;
 
-namespace ScreenCapture.Models;
+namespace GodCapture.Models;
 
 public class WindowInfo
 {

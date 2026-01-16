@@ -3,10 +3,10 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime.InteropServices;
-using ScreenCapture.Helpers;
-using ScreenCapture.Models;
+using GodCapture.Helpers;
+using GodCapture.Models;
 
-namespace ScreenCapture.Services;
+namespace GodCapture.Services;
 
 public class ScreenRecorderService : IDisposable
 {

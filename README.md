@@ -1,4 +1,4 @@
-# Screen Capture 屏幕截图与录制工具
+# God Capture 屏幕截图与录制工具
 
 一款简洁实用的 Windows 屏幕截图和录制工具，使用 C# WPF 开发。
 
@@ -79,13 +79,13 @@ dotnet run
 ## 项目结构
 
 ```
-ScreenCapture/
+GodCapture/
 ├── Assets/              # 资源文件
 ├── Converters/          # 值转换器
 ├── Helpers/             # 辅助类
 ├── Models/              # 数据模型
 ├── Services/            # 核心服务
-│   ├── ScreenCaptureService.cs   # 截图服务
+│   ├── GodCaptureService.cs   # 截图服务
 │   ├── ScreenRecorderService.cs  # 录制服务
 │   └── HotkeyService.cs          # 快捷键服务
 ├── Styles/              # 样式资源

@@ -3,11 +3,11 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
-using ScreenCapture.Models;
-using ScreenCapture.Services;
+using GodCapture.Models;
+using GodCapture.Services;
 using WinPoint = System.Windows.Point;
 
-namespace ScreenCapture.Views;
+namespace GodCapture.Views;
 
 public partial class StickyImageWindow : Window
 {
@@ -59,7 +59,7 @@ public partial class StickyImageWindow : Window
             if (image == null) return;
 
             var settings = AppSettings.Load();
-            var captureService = new ScreenCaptureService(settings);
+            var captureService = new GodCaptureService(settings);
             
             var fileName = captureService.SaveScreenshot(image);
             
@@ -98,7 +98,7 @@ public partial class StickyImageWindow : Window
         {
             try
             {
-                var captureService = new ScreenCaptureService(settings);
+                var captureService = new GodCaptureService(settings);
                 var savedPath = captureService.SaveScreenshotToPath(image, saveDialog.FileName);
                 
                 System.Windows.MessageBox.Show(

@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace ScreenCapture.Services;
+namespace GodCapture.Services;
 
 public class ThemeService
 {

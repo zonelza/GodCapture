@@ -3,9 +3,9 @@ using System.Text;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media.Imaging;
-using ScreenCapture.Models;
+using GodCapture.Models;
 
-namespace ScreenCapture.Helpers;
+namespace GodCapture.Helpers;
 
 public static class WindowHelper
 {

@@ -1,4 +1,4 @@
-namespace ScreenCapture.Models;
+namespace GodCapture.Models;
 
 public class StockInfo
 {

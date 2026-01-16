@@ -10,7 +10,7 @@ using Size = System.Windows.Size;
 using FlowDirection = System.Windows.FlowDirection;
 using Application = System.Windows.Application;
 
-namespace ScreenCapture.Models;
+namespace GodCapture.Models;
 
 public abstract class DrawingElement
 {

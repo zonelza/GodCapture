@@ -4,7 +4,7 @@ using System.Windows.Input;
 using Rectangle = System.Drawing.Rectangle;
 using Point = System.Windows.Point;
 
-namespace ScreenCapture.Views;
+namespace GodCapture.Views;
 
 public partial class RegionSelectionWindow : Window
 {

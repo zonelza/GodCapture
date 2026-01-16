@@ -3,7 +3,7 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     
     <!-- 简体中文 -->
-    <sys:String x:Key="AppTitle">屏幕截图</sys:String>
+    <sys:String x:Key="AppTitle">神抓手</sys:String>
     
     <!-- Menu -->
     <sys:String x:Key="Menu_File">文件</sys:String>
@@ -50,7 +50,7 @@
     
     <!-- Status Messages -->
     <sys:String x:Key="Status_Ready">就绪</sys:String>
-    <sys:String x:Key="Status_FullScreenCaptured">全屏已截图</sys:String>
+    <sys:String x:Key="Status_FullGodCaptured">全屏已截图</sys:String>
     <sys:String x:Key="Status_RegionCaptured">区域已截图</sys:String>
     <sys:String x:Key="Status_WindowCaptured">窗口已截图</sys:String>
     <sys:String x:Key="Status_RecordingStarted">录制已开始...</sys:String>
@@ -75,11 +75,11 @@
     <sys:String x:Key="Tooltip_StockTicker">股票行情</sys:String>
     
     <!-- About Dialog -->
-    <sys:String x:Key="About_Title">关于 Screen Capture</sys:String>
-    <sys:String x:Key="About_AppName">Screen Capture 应用程序</sys:String>
+    <sys:String x:Key="About_Title">关于 God Capture</sys:String>
+    <sys:String x:Key="About_AppName">God Capture 应用程序</sys:String>
     <sys:String x:Key="About_Version">版本：1.0.0</sys:String>
     <sys:String x:Key="About_Description">一个功能强大的屏幕截图和录制工具。</sys:String>
-    <sys:String x:Key="About_Copyright"> 2026 Screen Capture\n保留所有权利。</sys:String>
+    <sys:String x:Key="About_Copyright"> 2026 God Capture\n保留所有权利。</sys:String>
     
     <!-- Settings Window -->
     <sys:String x:Key="Settings_Title">⚙ 设置</sys:String>
@@ -129,4 +129,39 @@
     <sys:String x:Key="Preview_SaveAs">另存为</sys:String>
     <sys:String x:Key="Tooltip_SaveAs">保存到指定位置</sys:String>
     <sys:String x:Key="Sticky_SaveAs">另存为</sys:String>
+    
+    <!-- Help Dialog -->
+    <sys:String x:Key="Help_Title">帮助 - 神抓手</sys:String>
+    <sys:String x:Key="Help_Introduction">神抓手是一款功能强大的屏幕截图和录制工具，具备高级功能。</sys:String>
+    <sys:String x:Key="Help_Features_Title">功能特性：</sys:String>
+    <sys:String x:Key="Help_Feature_Screenshot">📸 截图功能：支持全屏、选定区域或指定窗口截图</sys:String>
+    <sys:String x:Key="Help_Feature_Recording">🎥 录制功能：录制屏幕活动，支持音频</sys:String>
+    <sys:String x:Key="Help_Feature_Editing">✏️ 图片编辑：内置编辑器，支持标注和绘图工具</sys:String>
+    <sys:String x:Key="Help_Feature_Sticky">📌 贴图功能：从截图创建浮动贴图窗口</sys:String>
+    <sys:String x:Key="Help_Feature_Stock">📈 股票行情：实时股价显示（可配置）</sys:String>
+    <sys:String x:Key="Help_Feature_Hotkeys">⌨️ 快捷键：可自定义的键盘快捷键</sys:String>
+    <sys:String x:Key="Help_Feature_Themes">🎨 主题：支持深色和浅色主题</sys:String>
+    <sys:String x:Key="Help_Feature_Multilingual">🌍 多语言：支持英语、简体中文和繁体中文</sys:String>
+    
+    <sys:String x:Key="Help_Usage_Title">使用方法：</sys:String>
+    <sys:String x:Key="Help_Usage_Screenshot">1. 点击截图按钮或使用快捷键进行截图</sys:String>
+    <sys:String x:Key="Help_Usage_Recording">2. 录制前请选择区域或窗口</sys:String>
+    <sys:String x:Key="Help_Usage_Edit">3. 使用内置工具编辑捕获的图片</sys:String>
+    <sys:String x:Key="Help_Usage_Save">4. 保存到指定位置或复制到剪贴板</sys:String>
+    <sys:String x:Key="Help_Usage_Sticky">5. 将预览图片拖出窗口创建贴图</sys:String>
+    
+    <sys:String x:Key="Help_Hotkeys_Title">默认快捷键：</sys:String>
+    <sys:String x:Key="Help_Hotkey_Screenshot">Ctrl+Shift+S：截图</sys:String>
+    <sys:String x:Key="Help_Hotkey_Record">Ctrl+Shift+R：开始录制</sys:String>
+    <sys:String x:Key="Help_Hotkey_Stop">Ctrl+Shift+X：停止录制</sys:String>
+    
+    <sys:String x:Key="Help_Tips_Title">使用技巧：</sys:String>
+    <sys:String x:Key="Help_Tip_Pin">使用图钉按钮保持窗口置顶</sys:String>
+    <sys:String x:Key="Help_Tip_Minimize">最小化到系统托盘在后台运行</sys:String>
+    <sys:String x:Key="Help_Tip_Drag">从预览区域拖拽截图到桌面</sys:String>
+    <sys:String x:Key="Help_Tip_Settings">在设置窗口中自定义所有选项</sys:String>
+    
+    <sys:String x:Key="Help_Contact_Title">支持：</sys:String>
+    <sys:String x:Key="Help_Version">版本：1.0.0</sys:String>
+    <sys:String x:Key="Help_Close">关闭</sys:String>
 </ResourceDictionary>

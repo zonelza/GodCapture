@@ -3,7 +3,7 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     
     <!-- English -->
-    <sys:String x:Key="AppTitle">Screen Capture</sys:String>
+    <sys:String x:Key="AppTitle">God Capture</sys:String>
     
     <!-- Menu -->
     <sys:String x:Key="Menu_File">File</sys:String>
@@ -50,7 +50,7 @@
     
     <!-- Status Messages -->
     <sys:String x:Key="Status_Ready">Ready</sys:String>
-    <sys:String x:Key="Status_FullScreenCaptured">Full screen captured</sys:String>
+    <sys:String x:Key="Status_FullGodCaptured">Full God Captured</sys:String>
     <sys:String x:Key="Status_RegionCaptured">Region captured</sys:String>
     <sys:String x:Key="Status_WindowCaptured">Window captured</sys:String>
     <sys:String x:Key="Status_RecordingStarted">Recording started...</sys:String>
@@ -75,11 +75,11 @@
     <sys:String x:Key="Tooltip_StockTicker">Stock Ticker</sys:String>
     
     <!-- About Dialog -->
-    <sys:String x:Key="About_Title">About Screen Capture</sys:String>
-    <sys:String x:Key="About_AppName">Screen Capture Application</sys:String>
+    <sys:String x:Key="About_Title">About God Capture</sys:String>
+    <sys:String x:Key="About_AppName">God Capture Application</sys:String>
     <sys:String x:Key="About_Version">Version: 1.0.0</sys:String>
-    <sys:String x:Key="About_Description">A powerful screen capture and recording tool with advanced features.</sys:String>
-    <sys:String x:Key="About_Copyright"> 2026 Screen Capture\nAll rights reserved.</sys:String>
+    <sys:String x:Key="About_Description">A powerful God Capture and recording tool with advanced features.</sys:String>
+    <sys:String x:Key="About_Copyright"> 2026 God Capture\nAll rights reserved.</sys:String>
     
     <!-- Settings Window -->
     <sys:String x:Key="Settings_Title">⚙ Settings</sys:String>
@@ -129,4 +129,39 @@
     <sys:String x:Key="Preview_SaveAs">Save As</sys:String>
     <sys:String x:Key="Tooltip_SaveAs">Save to specified location</sys:String>
     <sys:String x:Key="Sticky_SaveAs">Save As</sys:String>
+    
+    <!-- Help Dialog -->
+    <sys:String x:Key="Help_Title">Help - God Capture</sys:String>
+    <sys:String x:Key="Help_Introduction">God Capture is a powerful screen capture and recording tool with advanced features.</sys:String>
+    <sys:String x:Key="Help_Features_Title">Features:</sys:String>
+    <sys:String x:Key="Help_Feature_Screenshot">📸 Screenshot: Capture full screen, selected region, or specific windows</sys:String>
+    <sys:String x:Key="Help_Feature_Recording">🎥 Recording: Record screen activity with audio support</sys:String>
+    <sys:String x:Key="Help_Feature_Editing">✏️ Image Editing: Built-in editor with annotations and drawing tools</sys:String>
+    <sys:String x:Key="Help_Feature_Sticky">📌 Sticky Notes: Create floating sticky windows from screenshots</sys:String>
+    <sys:String x:Key="Help_Feature_Stock">📈 Stock Ticker: Real-time stock price display (configurable)</sys:String>
+    <sys:String x:Key="Help_Feature_Hotkeys">⌨️ Hotkeys: Customizable keyboard shortcuts for quick access</sys:String>
+    <sys:String x:Key="Help_Feature_Themes">🎨 Themes: Dark and light theme support</sys:String>
+    <sys:String x:Key="Help_Feature_Multilingual">🌍 Multilingual: Support for English, Simplified and Traditional Chinese</sys:String>
+    
+    <sys:String x:Key="Help_Usage_Title">How to Use:</sys:String>
+    <sys:String x:Key="Help_Usage_Screenshot">1. Click screenshot buttons or use hotkeys to capture</sys:String>
+    <sys:String x:Key="Help_Usage_Recording">2. For recording, choose region/window before starting</sys:String>
+    <sys:String x:Key="Help_Usage_Edit">3. Edit captured images with built-in tools</sys:String>
+    <sys:String x:Key="Help_Usage_Save">4. Save to desired location or copy to clipboard</sys:String>
+    <sys:String x:Key="Help_Usage_Sticky">5. Drag preview image outside window to create sticky note</sys:String>
+    
+    <sys:String x:Key="Help_Hotkeys_Title">Default Hotkeys:</sys:String>
+    <sys:String x:Key="Help_Hotkey_Screenshot">Ctrl+Shift+S: Take screenshot</sys:String>
+    <sys:String x:Key="Help_Hotkey_Record">Ctrl+Shift+R: Start recording</sys:String>
+    <sys:String x:Key="Help_Hotkey_Stop">Ctrl+Shift+X: Stop recording</sys:String>
+    
+    <sys:String x:Key="Help_Tips_Title">Tips:</sys:String>
+    <sys:String x:Key="Help_Tip_Pin">Use the pin button to keep window always on top</sys:String>
+    <sys:String x:Key="Help_Tip_Minimize">Minimize to system tray to keep running in background</sys:String>
+    <sys:String x:Key="Help_Tip_Drag">Drag and drop screenshots from preview to desktop</sys:String>
+    <sys:String x:Key="Help_Tip_Settings">Customize all settings in the Settings window</sys:String>
+    
+    <sys:String x:Key="Help_Contact_Title">Support:</sys:String>
+    <sys:String x:Key="Help_Version">Version: 1.0.0</sys:String>
+    <sys:String x:Key="Help_Close">Close</sys:String>
 </ResourceDictionary>

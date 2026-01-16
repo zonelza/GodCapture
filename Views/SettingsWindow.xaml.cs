@@ -1,10 +1,10 @@
 using System.Windows;
 using Microsoft.Win32;
-using ScreenCapture.Models;
-using ScreenCapture.Services;
+using GodCapture.Models;
+using GodCapture.Services;
 using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
 
-namespace ScreenCapture.Views;
+namespace GodCapture.Views;
 
 public partial class SettingsWindow : Window
 {

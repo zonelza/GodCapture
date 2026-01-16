@@ -4,12 +4,12 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using ScreenCapture.Helpers;
+using GodCapture.Helpers;
 using Point = System.Windows.Point;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 
-namespace ScreenCapture.Views;
+namespace GodCapture.Views;
 
 public partial class WindowSelectionOverlay : Window
 {

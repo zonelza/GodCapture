@@ -4,7 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
-using ScreenCapture.Models;
+using GodCapture.Models;
 using Point = System.Windows.Point;
 using Color = System.Windows.Media.Color;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
@@ -18,7 +18,7 @@ using FontFamily = System.Windows.Media.FontFamily;
 using MessageBox = System.Windows.MessageBox;
 using ColorConverter = System.Windows.Media.ColorConverter;
 
-namespace ScreenCapture.Views;
+namespace GodCapture.Views;
 
 public partial class ImageEditorWindow : Window
 {

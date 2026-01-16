@@ -1,6 +1,6 @@
 using System.Windows.Input;
 
-namespace ScreenCapture.ViewModels;
+namespace GodCapture.ViewModels;
 
 public class RelayCommand : ICommand
 {

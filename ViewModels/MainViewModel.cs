@@ -3,9 +3,9 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using System.Windows.Media.Imaging;
-using ScreenCapture.Helpers;
-using ScreenCapture.Models;
-using ScreenCapture.Services;
+using GodCapture.Helpers;
+using GodCapture.Models;
+using GodCapture.Services;
 using Application = System.Windows.Application;
 using MessageBox = System.Windows.MessageBox;
 using MessageBoxButton = System.Windows.MessageBoxButton;
@@ -14,7 +14,7 @@ using MessageBoxResult = System.Windows.MessageBoxResult;
 using Visibility = System.Windows.Visibility;
 using ICommand = System.Windows.Input.ICommand;
 
-namespace ScreenCapture.ViewModels;
+namespace GodCapture.ViewModels;
 
 public class MainViewModel : BaseViewModel
 {
@@ -26,7 +26,7 @@ public class MainViewModel : BaseViewModel
     
     private const int SW_RESTORE = 9;
     
-    private readonly ScreenCaptureService _captureService;
+    private readonly GodCaptureService _captureService;
     private readonly ScreenRecorderService _recorderService;
     private readonly StockService _stockService;
     private readonly AppSettings _settings;
@@ -53,7 +53,7 @@ public class MainViewModel : BaseViewModel
     {
         _settings = AppSettings.Load();
         _windowAlwaysOnTop = _settings.WindowAlwaysOnTop;
-        _captureService = new ScreenCaptureService(_settings);
+        _captureService = new GodCaptureService(_settings);
         _recorderService = new ScreenRecorderService(_settings);
         _stockService = new StockService();
 
@@ -294,7 +294,7 @@ public class MainViewModel : BaseViewModel
             try
             {
                 LastCapture = _captureService.CaptureFullScreen();
-                StatusMessage = "Full screen captured";
+                StatusMessage = "Full God Captured";
                 IsImagePreview = true;
                 IsVideoPreview = false;
                 ShowPreview = true;

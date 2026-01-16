@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace ScreenCapture.Helpers;
+namespace GodCapture.Helpers;
 
 public static class NativeMethods
 {

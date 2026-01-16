@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Windows.Data;
 
-namespace ScreenCapture.Converters;
+namespace GodCapture.Converters;
 
 public class VisibilityToIconConverter : IValueConverter
 {

@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace ScreenCapture.ViewModels;
+namespace GodCapture.ViewModels;
 
 public class BaseViewModel : INotifyPropertyChanged
 {

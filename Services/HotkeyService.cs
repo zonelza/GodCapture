@@ -2,9 +2,9 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
-using ScreenCapture.Helpers;
+using GodCapture.Helpers;
 
-namespace ScreenCapture.Services;
+namespace GodCapture.Services;
 
 public class HotkeyService : IDisposable
 {

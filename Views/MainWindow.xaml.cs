@@ -4,12 +4,12 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Win32;
-using ScreenCapture.Services;
-using ScreenCapture.ViewModels;
+using GodCapture.Services;
+using GodCapture.ViewModels;
 using Application = System.Windows.Application;
 using WinPoint = System.Windows.Point;
 
-namespace ScreenCapture.Views;
+namespace GodCapture.Views;
 
 public partial class MainWindow : Window
 {
@@ -172,42 +172,9 @@ public partial class MainWindow : Window
 
     private void Help_Click(object sender, RoutedEventArgs e)
     {
-        System.Windows.MessageBox.Show(
-            "Screen Capture - Usage Help\n\n" +
-            "SCREENSHOT:\n" +
-            "• Full Screen - Captures entire screen\n" +
-            "• Region - Select a specific area to capture\n" +
-            "• Window - Click on any window to capture it\n\n" +
-            "RECORDING:\n" +
-            "• Full Screen - Records entire screen\n" +
-            "• Region - Records a specific area\n" +
-            "• Window - Records a specific window\n" +
-            "• Use Pause/Resume during recording\n" +
-            "• Click Stop to finish and save video\n\n" +
-            "HOTKEYS:\n" +
-            "• Ctrl+Shift+S - Quick Screenshot\n" +
-            "• Ctrl+Shift+R - Start Recording\n" +
-            "• Ctrl+Shift+X - Stop Recording\n\n" +
-            "PREVIEW:\n" +
-            "• Edit - Open image editor\n" +
-            "• Save - Save to configured folder\n" +
-            "• Copy - Copy to clipboard\n" +
-            "• Sticky - Create floating comparison window\n" +
-            "• Drag image outside window to create sticky\n\n" +
-            "STICKY WINDOWS:\n" +
-            "• Drag preview image out to create floating window\n" +
-            "• Windows auto-snap to screen edges\n" +
-            "• Windows auto-snap to each other\n" +
-            "• Perfect for comparing multiple screenshots\n" +
-            "• Click X to close individual sticky windows\n\n" +
-            "SETTINGS:\n" +
-            "• Configure save location\n" +
-            "• Set video quality and format\n" +
-            "• Enable/disable stock ticker\n" +
-            "• Customize hotkeys",
-            "Help - Screen Capture",
-            System.Windows.MessageBoxButton.OK,
-            System.Windows.MessageBoxImage.Information);
+        var helpWindow = new HelpWindow();
+        helpWindow.Owner = this;
+        helpWindow.ShowDialog();
     }
 
     private void About_Click(object sender, RoutedEventArgs e)
@@ -458,7 +425,7 @@ public partial class MainWindow : Window
         {
             try
             {
-                var captureService = new ScreenCaptureService(settings);
+                var captureService = new GodCaptureService(settings);
                 var savedPath = captureService.SaveScreenshotToPath(ViewModel.LastCapture, saveDialog.FileName);
                 
                 ViewModel.StatusMessage = $"Image saved: {savedPath}";

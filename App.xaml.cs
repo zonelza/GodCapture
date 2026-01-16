@@ -1,11 +1,11 @@
 using System.Windows;
-using ScreenCapture.Models;
-using ScreenCapture.Services;
+using GodCapture.Models;
+using GodCapture.Services;
 using Application = System.Windows.Application;
 using StartupEventArgs = System.Windows.StartupEventArgs;
 using ExitEventArgs = System.Windows.ExitEventArgs;
 
-namespace ScreenCapture;
+namespace GodCapture;
 
 public partial class App : Application
 {

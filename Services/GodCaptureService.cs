@@ -3,16 +3,16 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Windows;
 using System.Windows.Media.Imaging;
-using ScreenCapture.Helpers;
-using ScreenCapture.Models;
+using GodCapture.Helpers;
+using GodCapture.Models;
 
-namespace ScreenCapture.Services;
+namespace GodCapture.Services;
 
-public class ScreenCaptureService
+public class GodCaptureService
 {
     private readonly AppSettings _settings;
 
-    public ScreenCaptureService(AppSettings settings)
+    public GodCaptureService(AppSettings settings)
     {
         _settings = settings;
     }

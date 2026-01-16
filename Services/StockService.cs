@@ -1,9 +1,9 @@
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Globalization;
-using ScreenCapture.Models;
+using GodCapture.Models;
 
-namespace ScreenCapture.Services;
+namespace GodCapture.Services;
 
 public class StockService
 {
