@@ -62,12 +62,22 @@
                     </Setter>
                 </Style>
             </Menu.Resources>
-            <MenuItem Header="File">
-                <MenuItem Header="Settings" Click="OpenSettings_Click"/>
-                <MenuItem Header="Help" Click="Help_Click"/>
-                <MenuItem Header="About" Click="About_Click"/>
+            <MenuItem Header="{DynamicResource Menu_File}">
+                <MenuItem Header="{DynamicResource Menu_Settings}" Click="OpenSettings_Click"/>
+                <MenuItem Header="{DynamicResource Menu_Language}">
+                    <MenuItem Header="{DynamicResource Lang_SimplifiedChinese}" Click="Language_SimplifiedChinese_Click"/>
+                    <MenuItem Header="{DynamicResource Lang_TraditionalChinese}" Click="Language_TraditionalChinese_Click"/>
+                    <MenuItem Header="{DynamicResource Lang_English}" Click="Language_English_Click"/>
+                </MenuItem>
+                <MenuItem Header="{DynamicResource Menu_Theme}">
+                    <MenuItem Header="{DynamicResource Theme_Dark}" Click="Theme_Dark_Click"/>
+                    <MenuItem Header="{DynamicResource Theme_Light}" Click="Theme_Light_Click"/>
+                </MenuItem>
                 <Separator/>
-                <MenuItem Header="Exit" Click="Exit_Click"/>
+                <MenuItem Header="{DynamicResource Menu_Help}" Click="Help_Click"/>
+                <MenuItem Header="{DynamicResource Menu_About}" Click="About_Click"/>
+                <Separator/>
+                <MenuItem Header="{DynamicResource Menu_Exit}" Click="Exit_Click"/>
             </MenuItem>
         </Menu>
 
@@ -195,7 +205,7 @@
                 <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" 
                         BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,16">
                         <StackPanel>
-                            <TextBlock Text="📸 Screenshot" 
+                            <TextBlock Text="{DynamicResource Screenshot_Title}" 
                                        FontSize="16" 
                                        FontWeight="Bold" 
                                        Foreground="{StaticResource TextPrimaryBrush}"
@@ -217,7 +227,7 @@
                                         Height="80">
                                     <StackPanel>
                                         <TextBlock Text="🖥️" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                        <TextBlock Text="Full Screen" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{DynamicResource Screenshot_FullScreen}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
 
@@ -228,7 +238,7 @@
                                         Height="80">
                                     <StackPanel>
                                         <TextBlock Text="⛶" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                        <TextBlock Text="Region" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{DynamicResource Screenshot_Region}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
 
@@ -239,7 +249,7 @@
                                         Height="80">
                                     <StackPanel>
                                         <TextBlock Text="🔲" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                        <TextBlock Text="Window" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{DynamicResource Screenshot_Window}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                             </Grid>
@@ -250,7 +260,7 @@
                 <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" 
                         BorderThickness="1" CornerRadius="8" Padding="12">
                         <StackPanel>
-                            <TextBlock Text="🎬 Recording" 
+                            <TextBlock Text="{DynamicResource Recording_Title}" 
                                        FontSize="16" 
                                        FontWeight="Bold" 
                                        Foreground="{StaticResource TextPrimaryBrush}"
@@ -291,19 +301,19 @@
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="2" Orientation="Horizontal">
-                                        <Button Content="⏸ Pause" 
+                                        <Button Content="{DynamicResource Recording_Pause}" 
                                                 Style="{StaticResource SecondaryButtonStyle}"
                                                 Command="{Binding PauseRecordingCommand}"
                                                 Visibility="{Binding IsPaused, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Inverse}"
                                                 Margin="0,0,8,0"/>
                                         
-                                        <Button Content="▶ Resume" 
+                                        <Button Content="{DynamicResource Recording_Resume}" 
                                                 Style="{StaticResource SecondaryButtonStyle}"
                                                 Command="{Binding ResumeRecordingCommand}"
                                                 Visibility="{Binding IsPaused, Converter={StaticResource BoolToVisibilityConverter}}"
                                                 Margin="0,0,8,0"/>
                                         
-                                        <Button Content="⏹ Stop" 
+                                        <Button Content="{DynamicResource Recording_Stop}" 
                                                 Style="{StaticResource DangerButtonStyle}"
                                                 Command="{Binding StopRecordingCommand}"/>
                                     </StackPanel>
@@ -327,7 +337,7 @@
                                         Height="80">
                                     <StackPanel>
                                         <TextBlock Text="⏺️" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                        <TextBlock Text="Full Screen" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{DynamicResource Recording_FullScreen}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
 
@@ -338,7 +348,7 @@
                                         Height="80">
                                     <StackPanel>
                                         <TextBlock Text="⛶" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                        <TextBlock Text="Region" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{DynamicResource Recording_Region}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                                 
@@ -349,7 +359,7 @@
                                         Height="80">
                                     <StackPanel>
                                         <TextBlock Text="🔲" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                        <TextBlock Text="Window" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{DynamicResource Recording_Window}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                             </Grid>
@@ -367,7 +377,7 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     
-                    <TextBlock Text="🖼 Preview" 
+                    <TextBlock Text="{DynamicResource Preview_Title}" 
                                FontSize="16" 
                                FontWeight="Bold" 
                                Foreground="{StaticResource TextPrimaryBrush}"
@@ -380,7 +390,7 @@
                             Visibility="{Binding ShowPreview, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Inverse}">
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                             <TextBlock Text="📷" FontSize="48" HorizontalAlignment="Center" Opacity="0.3" Foreground="{StaticResource TextMutedBrush}"/>
-                            <TextBlock Text="No capture yet" 
+                            <TextBlock Text="{DynamicResource Preview_NoCapture}" 
                                        Foreground="{StaticResource TextMutedBrush}"
                                        FontSize="14"
                                        HorizontalAlignment="Center"
@@ -403,8 +413,9 @@
                                    Visibility="{Binding IsImagePreview, Converter={StaticResource BoolToVisibilityConverter}}"
                                    MouseDown="PreviewImage_MouseDown"
                                    MouseMove="PreviewImage_MouseMove"
+                                   MouseUp="PreviewImage_MouseUp"
                                    Cursor="Hand"
-                                   ToolTip="Drag outside window to create sticky note"/>
+                                   ToolTip="{DynamicResource Preview_DragTooltip}"/>
                             
                             <!-- Video Preview -->
                             <Grid x:Name="VideoPreviewContainer" 
@@ -466,55 +477,65 @@
                     
                     <!-- Actions -->
                     <StackPanel Grid.Row="2" Margin="0,16,0,0">
-                         <Grid>
+                        <!-- First Row: Save, Save As, Open Folder (Always visible) -->
+                        <Grid>
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="8"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             
                             <Button Grid.Column="0"
-                                    Content="✏️ Edit" 
-                                    Style="{StaticResource SecondaryButtonStyle}"
-                                    Command="{Binding EditImageCommand}"
-                                    ToolTip="Edit screenshot"/>
-                            
-                            <Button Grid.Column="2"
-                                    Content="💾 Save" 
+                                    Content="{DynamicResource Preview_Save}" 
                                     Style="{StaticResource PrimaryButtonStyle}"
                                     Command="{Binding SaveScreenshotCommand}"/>
+                            
+                            <Button Grid.Column="2"
+                                    Content="{DynamicResource Preview_SaveAs}" 
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Click="SaveAs_Click"
+                                    ToolTip="{DynamicResource Tooltip_SaveAs}"/>
+                            
+                            <Button Grid.Column="4"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding OpenSaveFolderCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{DynamicResource Preview_OpenFolder}" Margin="0,0,4,0"/>
+                                    <TextBlock Text="↗" FontSize="10"/>
+                                </StackPanel>
+                            </Button>
                         </Grid>
                         
-                        <Grid Margin="0,8,0,0">
+                        <!-- Second Row: Copy, Edit, Sticky (Only for images) -->
+                        <Grid Margin="0,8,0,0"
+                              Visibility="{Binding IsImagePreview, Converter={StaticResource BoolToVisibilityConverter}}">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="8"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             
                             <Button Grid.Column="0" 
-                                    Content="📋 Copy" 
+                                    Content="{DynamicResource Preview_Copy}" 
                                     Style="{StaticResource SecondaryButtonStyle}"
                                     Command="{Binding CopyToClipboardCommand}"/>
                             
                             <Button Grid.Column="2"
-                                    Content="📌 Sticky" 
+                                    Content="{DynamicResource Preview_Edit}" 
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding EditImageCommand}"
+                                    ToolTip="{DynamicResource Tooltip_EditScreenshot}"/>
+                            
+                            <Button Grid.Column="4"
+                                    Content="{DynamicResource Preview_Sticky}" 
                                     Style="{StaticResource SecondaryButtonStyle}"
                                     Command="{Binding CreateStickyWindowCommand}"
-                                    ToolTip="Create floating sticky window"/>
+                                    ToolTip="{DynamicResource Tooltip_CreateSticky}"/>
                         </Grid>
-                        
-                        <Button Style="{StaticResource IconButtonStyle}"
-                                HorizontalAlignment="Center"
-                                Margin="0,12,0,0"
-                                Width="Auto"
-                                Padding="12,8"
-                                Command="{Binding OpenSaveFolderCommand}">
-                             <StackPanel Orientation="Horizontal">
-                                 <TextBlock Text="Open Folder" Margin="0,0,8,0"/>
-                                 <TextBlock Text="↗" FontSize="12"/>
-                             </StackPanel>
-                        </Button>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -536,13 +557,13 @@
                      <TextBlock Text=" | " Foreground="{StaticResource TextMutedBrush}" Margin="8,0" 
                                 Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibilityConverter}}"/>
                                 
-                     <TextBlock Text="Recording..." Foreground="{StaticResource DangerBrush}" FontWeight="SemiBold"
+                     <TextBlock Text="{DynamicResource StatusBar_Recording}" Foreground="{StaticResource DangerBrush}" FontWeight="SemiBold"
                                 Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibilityConverter}}"/>
                 </StackPanel>
                
                 
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <TextBlock Text="Hotkeys: Ctrl+Shift+S (Capture) | Ctrl+Shift+R (Rec) | Ctrl+Shift+X (Stop)" 
+                    <TextBlock Text="{DynamicResource StatusBar_Hotkeys}" 
                                Foreground="{StaticResource TextMutedBrush}"
                                FontSize="12"
                                VerticalAlignment="Center"/>
@@ -557,10 +578,10 @@
                         DoubleClickCommand="{Binding ShowWindowCommand}">
             <tb:TaskbarIcon.ContextMenu>
                 <ContextMenu>
-                    <MenuItem Header="Show Window" Click="ShowWindow_Click"/>
-                    <MenuItem Header="Quick Screenshot" Click="QuickScreenshot_Click"/>
+                    <MenuItem Header="{DynamicResource Tray_ShowWindow}" Click="ShowWindow_Click"/>
+                    <MenuItem Header="{DynamicResource Tray_QuickScreenshot}" Click="QuickScreenshot_Click"/>
                     <Separator/>
-                    <MenuItem Header="Exit" Click="Exit_Click"/>
+                    <MenuItem Header="{DynamicResource Tray_Exit}" Click="Exit_Click"/>
                 </ContextMenu>
             </tb:TaskbarIcon.ContextMenu>
         </tb:TaskbarIcon>

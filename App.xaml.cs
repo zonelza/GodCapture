@@ -17,7 +17,8 @@ public partial class App : Application
         _hotkeyService = new HotkeyService();
         
         var settings = AppSettings.Load();
-        ApplyTheme(settings.Theme);
+        LocalizationService.Instance.SetLanguage(settings.Language);
+        ThemeService.Instance.SetTheme(settings.Theme);
     }
 
     protected override void OnExit(ExitEventArgs e)

@@ -1,6 +1,10 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
+using Microsoft.Win32;
+using ScreenCapture.Models;
+using ScreenCapture.Services;
 using WinPoint = System.Windows.Point;
 
 namespace ScreenCapture.Views;
@@ -45,6 +49,85 @@ public partial class StickyImageWindow : Window
     private void CloseButton_Click(object sender, RoutedEventArgs e)
     {
         Close();
+    }
+
+    private void SaveButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var image = StickyImage.Source as BitmapSource;
+            if (image == null) return;
+
+            var settings = AppSettings.Load();
+            var captureService = new ScreenCaptureService(settings);
+            
+            var fileName = captureService.SaveScreenshot(image);
+            
+            System.Windows.MessageBox.Show(
+                $"Image saved: {fileName}",
+                "Save Successful",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show(
+                $"Failed to save image: {ex.Message}",
+                "Save Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+    }
+    
+    private void SaveAsButton_Click(object sender, RoutedEventArgs e)
+    {
+        var image = StickyImage.Source as BitmapSource;
+        if (image == null) return;
+        
+        var settings = AppSettings.Load();
+        var saveDialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Save Image As",
+            Filter = GetImageFormatFilter(settings.ImageFormat),
+            DefaultExt = settings.ImageFormat.ToLower(),
+            FileName = $"Sticky_{DateTime.Now:yyyyMMdd_HHmmss}.{settings.ImageFormat.ToLower()}"
+        };
+        
+        var result = saveDialog.ShowDialog();
+        if (result == true)
+        {
+            try
+            {
+                var captureService = new ScreenCaptureService(settings);
+                var savedPath = captureService.SaveScreenshotToPath(image, saveDialog.FileName);
+                
+                System.Windows.MessageBox.Show(
+                    $"Image saved: {savedPath}",
+                    "Save Successful",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                System.Windows.MessageBox.Show(
+                    $"Failed to save image: {ex.Message}",
+                    "Save Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+    }
+    
+    private string GetImageFormatFilter(string format)
+    {
+        return format.ToUpper() switch
+        {
+            "PNG" => "PNG Files (*.png)|*.png|All Files (*.*)|*.*",
+            "JPG" => "JPEG Files (*.jpg;*.jpeg)|*.jpg;*.jpeg|All Files (*.*)|*.*",
+            "BMP" => "Bitmap Files (*.bmp)|*.bmp|All Files (*.*)|*.*",
+            "GIF" => "GIF Files (*.gif)|*.gif|All Files (*.*)|*.*",
+            _ => "All Image Files|*.png;*.jpg;*.jpeg;*.bmp;*.gif|All Files (*.*)|*.*"
+        };
     }
 
     private void Window_LocationChanged(object? sender, EventArgs e)

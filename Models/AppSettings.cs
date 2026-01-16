@@ -21,8 +21,11 @@ public class AppSettings
     public bool EnableStockTicker { get; set; } = false;
     public bool WindowAlwaysOnTop { get; set; } = false;
     public string Theme { get; set; } = "Dark"; // Dark, Light
+    public string Language { get; set; } = "zh-CN"; // zh-CN, zh-TW, en-US
 
     public string ScreenshotHotkey { get; set; } = "Ctrl+Shift+S";
+    public string RegionHotkey { get; set; } = "Ctrl+Shift+D";
+    public string WindowHotkey { get; set; } = "Ctrl+Shift+F";
     public string RecordHotkey { get; set; } = "Ctrl+Shift+R";
     public string StopRecordHotkey { get; set; } = "Ctrl+Shift+X";
 

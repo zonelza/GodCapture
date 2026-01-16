@@ -1,7 +1,9 @@
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Microsoft.Win32;
 using ScreenCapture.Services;
 using ScreenCapture.ViewModels;
 using Application = System.Windows.Application;
@@ -11,6 +13,18 @@ namespace ScreenCapture.Views;
 
 public partial class MainWindow : Window
 {
+    [DllImport("user32.dll")]
+    private static extern IntPtr WindowFromPoint(System.Drawing.Point pt);
+    
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetDesktopWindow();
+    
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr FindWindow(string? lpClassName, string? lpWindowName);
+    
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetShellWindow();
+    
     private readonly HotkeyService _hotkeyService;
     private MainViewModel ViewModel => (MainViewModel)DataContext;
     private DispatcherTimer? _videoTimer;
@@ -43,6 +57,28 @@ public partial class MainWindow : Window
                 if (ViewModel.CaptureScreenCommand.CanExecute(null))
                 {
                     ViewModel.CaptureScreenCommand.Execute(null);
+                }
+            });
+        };
+
+        _hotkeyService.RegionHotkeyPressed += (s, args) =>
+        {
+            Dispatcher.Invoke(() =>
+            {
+                if (ViewModel.CaptureRegionCommand.CanExecute(null))
+                {
+                    ViewModel.CaptureRegionCommand.Execute(null);
+                }
+            });
+        };
+
+        _hotkeyService.WindowHotkeyPressed += (s, args) =>
+        {
+            Dispatcher.Invoke(() =>
+            {
+                if (ViewModel.CaptureWindowCommand.CanExecute(null))
+                {
+                    ViewModel.CaptureWindowCommand.Execute(null);
                 }
             });
         };
@@ -86,16 +122,8 @@ public partial class MainWindow : Window
 
     private void Window_Closing(object sender, CancelEventArgs e)
     {
-        if (ViewModel.Settings.MinimizeToTray)
-        {
-            e.Cancel = true;
-            Hide();
-            TrayIcon.ShowBalloonTip("Screen Capture", "Application minimized to tray", Hardcodet.Wpf.TaskbarNotification.BalloonIcon.Info);
-        }
-        else
-        {
-            ExitApplication();
-        }
+        // Close button now directly closes the application
+        ExitApplication();
     }
 
     private void Window_StateChanged(object sender, EventArgs e)
@@ -184,15 +212,52 @@ public partial class MainWindow : Window
 
     private void About_Click(object sender, RoutedEventArgs e)
     {
+        var appName = LocalizationService.Instance.GetString("About_AppName");
+        var version = LocalizationService.Instance.GetString("About_Version");
+        var description = LocalizationService.Instance.GetString("About_Description");
+        var copyright = LocalizationService.Instance.GetString("About_Copyright");
+        var title = LocalizationService.Instance.GetString("About_Title");
+        
         System.Windows.MessageBox.Show(
-            "Screen Capture Application\n\n" +
-            "Version: 1.0.0\n\n" +
-            "A powerful screen capture and recording tool with advanced features.\n\n" +
-            "© 2026 Screen Capture\n" +
-            "All rights reserved.",
-            "About Screen Capture",
+            $"{appName}\n\n{version}\n\n{description}\n\n{copyright}",
+            title,
             System.Windows.MessageBoxButton.OK,
             System.Windows.MessageBoxImage.Information);
+    }
+
+    private void Language_SimplifiedChinese_Click(object sender, RoutedEventArgs e)
+    {
+        LocalizationService.Instance.SetLanguage("zh-CN");
+        ViewModel.Settings.Language = "zh-CN";
+        ViewModel.Settings.Save();
+    }
+
+    private void Language_TraditionalChinese_Click(object sender, RoutedEventArgs e)
+    {
+        LocalizationService.Instance.SetLanguage("zh-TW");
+        ViewModel.Settings.Language = "zh-TW";
+        ViewModel.Settings.Save();
+    }
+
+    private void Language_English_Click(object sender, RoutedEventArgs e)
+    {
+        LocalizationService.Instance.SetLanguage("en-US");
+        ViewModel.Settings.Language = "en-US";
+        ViewModel.Settings.Save();
+    }
+
+    private void Theme_Dark_Click(object sender, RoutedEventArgs e)
+    {
+        ThemeService.Instance.SetTheme("Dark");
+        ViewModel.Settings.Theme = "Dark";
+        ViewModel.Settings.Save();
+    }
+
+    private void Theme_Light_Click(object sender, RoutedEventArgs e)
+    {
+        ThemeService.Instance.SetTheme("Light");
+        ViewModel.Settings.Theme = "Light";
+        ViewModel.Settings.Save();
     }
 
     #region Video Player Controls
@@ -280,6 +345,9 @@ public partial class MainWindow : Window
         }
     }
 
+    private Window? _dragPreviewWindow;
+    private DispatcherTimer? _dragTimer;
+    
     private void PreviewImage_MouseMove(object sender, System.Windows.Input.MouseEventArgs e)
     {
         if (_isDraggingImage && e.LeftButton == MouseButtonState.Pressed && ViewModel.LastCapture != null)
@@ -291,31 +359,170 @@ public partial class MainWindow : Window
                 Math.Abs(diff.Y) > SystemParameters.MinimumVerticalDragDistance)
             {
                 _isDraggingImage = false;
-
-                WinPoint screenPosition = PointToScreen(currentPosition);
                 
-                var windowBounds = new System.Drawing.Rectangle(
-                    (int)Left, 
-                    (int)Top, 
-                    (int)ActualWidth, 
-                    (int)ActualHeight);
-
-                if (screenPosition.X < windowBounds.Left || 
-                    screenPosition.X > windowBounds.Right ||
-                    screenPosition.Y < windowBounds.Top || 
-                    screenPosition.Y > windowBounds.Bottom)
+                // Create a simple floating window to show during drag
+                _dragPreviewWindow = new Window
                 {
-                    if (ViewModel.CreateStickyWindowCommand.CanExecute(null))
-                    {
-                        ViewModel.CreateStickyWindowCommand.Execute(null);
-                    }
-                }
+                    WindowStyle = WindowStyle.None,
+                    AllowsTransparency = true,
+                    Background = System.Windows.Media.Brushes.Transparent,
+                    ShowInTaskbar = false,
+                    Topmost = true,
+                    Width = 150,
+                    Height = 150,
+                    IsHitTestVisible = false
+                };
+                
+                var dragImage = new System.Windows.Controls.Image
+                {
+                    Source = ViewModel.LastCapture,
+                    Stretch = System.Windows.Media.Stretch.Uniform,
+                    Opacity = 0.7
+                };
+                
+                _dragPreviewWindow.Content = dragImage;
+                
+                // Initial position
+                var initialPos = System.Windows.Forms.Cursor.Position;
+                _dragPreviewWindow.Left = initialPos.X - _dragPreviewWindow.Width / 2;
+                _dragPreviewWindow.Top = initialPos.Y - _dragPreviewWindow.Height / 2;
+                _dragPreviewWindow.Show();
+                
+                // Use timer to track mouse globally
+                _dragTimer = new DispatcherTimer
+                {
+                    Interval = TimeSpan.FromMilliseconds(16) // ~60fps
+                };
+                _dragTimer.Tick += DragTimer_Tick;
+                _dragTimer.Start();
             }
         }
-        else if (e.LeftButton == MouseButtonState.Released)
+    }
+    
+    private void DragTimer_Tick(object? sender, EventArgs e)
+    {
+        // Check if left mouse button is still pressed
+        if ((System.Windows.Forms.Control.MouseButtons & System.Windows.Forms.MouseButtons.Left) == 0)
         {
-            _isDraggingImage = false;
+            // Mouse released - stop dragging
+            StopDragging(true);
+            return;
         }
+        
+        // Update drag window position
+        if (_dragPreviewWindow != null)
+        {
+            var pos = System.Windows.Forms.Cursor.Position;
+            _dragPreviewWindow.Left = pos.X - _dragPreviewWindow.Width / 2;
+            _dragPreviewWindow.Top = pos.Y - _dragPreviewWindow.Height / 2;
+        }
+    }
+    
+    private void StopDragging(bool createWindow)
+    {
+        _dragTimer?.Stop();
+        _dragTimer = null;
+        
+        if (_dragPreviewWindow != null)
+        {
+            _dragPreviewWindow.Close();
+            _dragPreviewWindow = null;
+        }
+        
+        if (createWindow)
+        {
+            CreateStickyWindowAtCursor();
+        }
+    }
+    
+    private void PreviewImage_MouseUp(object sender, MouseButtonEventArgs e)
+    {
+        _isDraggingImage = false;
+    }
+    
+    private void SaveAs_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.LastCapture == null) return;
+        
+        var settings = ViewModel.Settings;
+        var saveDialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Save Image As",
+            Filter = GetImageFormatFilter(settings.ImageFormat),
+            DefaultExt = settings.ImageFormat.ToLower(),
+            FileName = $"Screenshot_{DateTime.Now:yyyyMMdd_HHmmss}.{settings.ImageFormat.ToLower()}"
+        };
+        
+        var result = saveDialog.ShowDialog();
+        if (result == true)
+        {
+            try
+            {
+                var captureService = new ScreenCaptureService(settings);
+                var savedPath = captureService.SaveScreenshotToPath(ViewModel.LastCapture, saveDialog.FileName);
+                
+                ViewModel.StatusMessage = $"Image saved: {savedPath}";
+            }
+            catch (Exception ex)
+            {
+                System.Windows.MessageBox.Show(
+                    $"Failed to save image: {ex.Message}",
+                    "Save Error",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+    }
+    
+    private string GetImageFormatFilter(string format)
+    {
+        return format.ToUpper() switch
+        {
+            "PNG" => "PNG Files (*.png)|*.png|All Files (*.*)|*.*",
+            "JPG" => "JPEG Files (*.jpg;*.jpeg)|*.jpg;*.jpeg|All Files (*.*)|*.*",
+            "BMP" => "Bitmap Files (*.bmp)|*.bmp|All Files (*.*)|*.*",
+            "GIF" => "GIF Files (*.gif)|*.gif|All Files (*.*)|*.*",
+            _ => "All Image Files|*.png;*.jpg;*.jpeg;*.bmp;*.gif|All Files (*.*)|*.*"
+        };
+    }
+    
+    private bool IsMouseOverOwnWindow()
+    {
+        var cursorPos = System.Windows.Forms.Cursor.Position;
+        
+        // Check if cursor is over our main window
+        if (cursorPos.X >= Left && cursorPos.X <= Left + ActualWidth &&
+            cursorPos.Y >= Top && cursorPos.Y <= Top + ActualHeight)
+        {
+            return true;
+        }
+        
+        return false;
+    }
+    
+    private void CreateStickyWindowAtCursor()
+    {
+        if (ViewModel.LastCapture == null) return;
+        
+        // Don't create if dropped back on our own window
+        if (IsMouseOverOwnWindow())
+        {
+            ViewModel.StatusMessage = LocalizationService.Instance.GetString("Status_MustDropOnDesktop") ?? "Please drop on desktop";
+            return;
+        }
+        
+        // Get cursor position
+        var cursorPos = System.Windows.Forms.Cursor.Position;
+        
+        // Create sticky window
+        var stickyWindow = new Views.StickyImageWindow(ViewModel.LastCapture);
+        
+        // Position window at cursor
+        stickyWindow.Left = cursorPos.X - stickyWindow.Width / 2;
+        stickyWindow.Top = cursorPos.Y - stickyWindow.Height / 2;
+        
+        stickyWindow.Show();
+        ViewModel.StatusMessage = LocalizationService.Instance.GetString("Status_StickyCreated") ?? "Sticky window created";
     }
 
     #endregion

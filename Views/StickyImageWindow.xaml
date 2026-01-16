@@ -65,10 +65,12 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 
                 <TextBlock Grid.Column="0" 
-                          Text="📌 Screenshot" 
+                          Text="{DynamicResource Sticky_Title}" 
                           FontSize="11" 
                           FontWeight="SemiBold"
                           Foreground="#333333"
@@ -77,6 +79,42 @@
                           Cursor="SizeAll"/>
                 
                 <Button Grid.Column="1" 
+                       Content="💾" 
+                       FontSize="12"
+                       Click="SaveButton_Click"
+                       ToolTip="Save image"
+                       Margin="0,4,4,4">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource CloseButtonStyle}">
+                            <Setter Property="Background" Value="#4000AA00"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#8000AA00"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                
+                <Button Grid.Column="2" 
+                       Content="📁" 
+                       FontSize="12"
+                       Click="SaveAsButton_Click"
+                       ToolTip="Save As"
+                       Margin="0,4,4,4">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource CloseButtonStyle}">
+                            <Setter Property="Background" Value="#400000AA"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#800000AA"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                
+                <Button Grid.Column="3" 
                        Content="✕" 
                        FontSize="12"
                        FontWeight="Bold"

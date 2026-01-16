@@ -14,6 +14,8 @@ public class HotkeyService : IDisposable
     private int _currentId;
 
     public event EventHandler? ScreenshotHotkeyPressed;
+    public event EventHandler? RegionHotkeyPressed;
+    public event EventHandler? WindowHotkeyPressed;
     public event EventHandler? RecordHotkeyPressed;
     public event EventHandler? StopRecordHotkeyPressed;
 
@@ -54,6 +56,12 @@ public class HotkeyService : IDisposable
     {
         RegisterHotkey(ModifierKeys.Control | ModifierKeys.Shift, Key.S, 
             () => ScreenshotHotkeyPressed?.Invoke(this, EventArgs.Empty));
+        
+        RegisterHotkey(ModifierKeys.Control | ModifierKeys.Shift, Key.D, 
+            () => RegionHotkeyPressed?.Invoke(this, EventArgs.Empty));
+        
+        RegisterHotkey(ModifierKeys.Control | ModifierKeys.Shift, Key.F, 
+            () => WindowHotkeyPressed?.Invoke(this, EventArgs.Empty));
         
         RegisterHotkey(ModifierKeys.Control | ModifierKeys.Shift, Key.R, 
             () => RecordHotkeyPressed?.Invoke(this, EventArgs.Empty));

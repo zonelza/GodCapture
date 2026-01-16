@@ -1,6 +1,7 @@
 using System.Windows;
 using Microsoft.Win32;
 using ScreenCapture.Models;
+using ScreenCapture.Services;
 using OpenFileDialog = Microsoft.Win32.OpenFileDialog;
 
 namespace ScreenCapture.Views;
@@ -53,7 +54,23 @@ public partial class SettingsWindow : Window
             }
         }
         
+        foreach (System.Windows.Controls.ComboBoxItem item in LanguageCombo.Items)
+        {
+            if (item.Tag?.ToString() == _settings.Language)
+            {
+                LanguageCombo.SelectedItem = item;
+                break;
+            }
+        }
+        
         StockSymbolsBox.Text = _settings.StockSymbols;
+        
+        // Load hotkeys
+        ScreenshotHotkeyBox.Text = _settings.ScreenshotHotkey;
+        RegionHotkeyBox.Text = _settings.RegionHotkey;
+        WindowHotkeyBox.Text = _settings.WindowHotkey;
+        RecordHotkeyBox.Text = _settings.RecordHotkey;
+        StopRecordHotkeyBox.Text = _settings.StopRecordHotkey;
     }
 
     private void BrowseScreenshotPath_Click(object sender, RoutedEventArgs e)
@@ -112,7 +129,24 @@ public partial class SettingsWindow : Window
             _settings.Theme = themeItem.Content.ToString() ?? "Dark";
         }
         
+        if (LanguageCombo.SelectedItem is System.Windows.Controls.ComboBoxItem langItem)
+        {
+            var newLanguage = langItem.Tag?.ToString() ?? "zh-CN";
+            if (newLanguage != _settings.Language)
+            {
+                _settings.Language = newLanguage;
+                LocalizationService.Instance.SetLanguage(newLanguage);
+            }
+        }
+        
         _settings.StockSymbols = StockSymbolsBox.Text;
+        
+        // Save hotkeys
+        _settings.ScreenshotHotkey = ScreenshotHotkeyBox.Text ?? "Ctrl+Shift+S";
+        _settings.RegionHotkey = RegionHotkeyBox.Text ?? "Ctrl+Shift+D";
+        _settings.WindowHotkey = WindowHotkeyBox.Text ?? "Ctrl+Shift+F";
+        _settings.RecordHotkey = RecordHotkeyBox.Text ?? "Ctrl+Shift+R";
+        _settings.StopRecordHotkey = StopRecordHotkeyBox.Text ?? "Ctrl+Shift+X";
 
         _settings.Save();
         DialogResult = true;

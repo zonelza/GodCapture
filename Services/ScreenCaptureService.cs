@@ -108,6 +108,32 @@ public class ScreenCaptureService
         return filePath;
     }
 
+    public string SaveScreenshotToPath(BitmapSource image, string filePath)
+    {
+        var directory = Path.GetDirectoryName(filePath);
+        if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        var extension = Path.GetExtension(filePath).TrimStart('.').ToUpper();
+        BitmapEncoder encoder = extension switch
+        {
+            "PNG" => new PngBitmapEncoder(),
+            "JPG" or "JPEG" => new JpegBitmapEncoder { QualityLevel = 95 },
+            "BMP" => new BmpBitmapEncoder(),
+            "GIF" => new GifBitmapEncoder(),
+            _ => new PngBitmapEncoder()
+        };
+
+        encoder.Frames.Add(BitmapFrame.Create(image));
+
+        using var stream = new FileStream(filePath, FileMode.Create);
+        encoder.Save(stream);
+
+        return filePath;
+    }
+
     public void CopyToClipboard(BitmapSource image)
     {
         System.Windows.Clipboard.SetImage(image);

@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 using ScreenCapture.Helpers;
 using ScreenCapture.Models;
@@ -16,6 +18,14 @@ namespace ScreenCapture.ViewModels;
 
 public class MainViewModel : BaseViewModel
 {
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+    
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+    
+    private const int SW_RESTORE = 9;
+    
     private readonly ScreenCaptureService _captureService;
     private readonly ScreenRecorderService _recorderService;
     private readonly StockService _stockService;
@@ -354,9 +364,10 @@ public class MainViewModel : BaseViewModel
         }
 
         var window = Application.Current.MainWindow;
-        var wasVisible = window?.Visibility == Visibility.Visible;
+        var wasMinimized = window?.WindowState == System.Windows.WindowState.Minimized;
         
-        if (wasVisible)
+        // Only hide if window is not minimized
+        if (!wasMinimized && window?.Visibility == Visibility.Visible)
         {
             window?.Hide();
             // Give time for window to hide
@@ -365,9 +376,36 @@ public class MainViewModel : BaseViewModel
         
         action();
         
-        if (wasVisible)
+        // Always restore and activate window after screenshot
+        if (window != null)
         {
-            window?.Show();
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                // Get window handle
+                var windowHandle = new WindowInteropHelper(window).Handle;
+                
+                // Restore from minimized state using Win32 API
+                if (window.WindowState == System.Windows.WindowState.Minimized)
+                {
+                    ShowWindow(windowHandle, SW_RESTORE);
+                    window.WindowState = System.Windows.WindowState.Normal;
+                }
+                
+                // Show window
+                window.Show();
+                
+                // Temporarily set Topmost to bring window to front
+                var wasTopmost = window.Topmost;
+                window.Topmost = true;
+                window.Topmost = wasTopmost;
+                
+                // Force window to foreground using Win32 API
+                SetForegroundWindow(windowHandle);
+                
+                // Activate and focus
+                window.Activate();
+                window.Focus();
+            });
         }
     }
 

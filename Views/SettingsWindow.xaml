@@ -1,7 +1,7 @@
 <Window x:Class="ScreenCapture.Views.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Settings" 
+        Title="{DynamicResource Settings_Title}" 
         Height="600" Width="500"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
@@ -16,7 +16,7 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <TextBlock Text="⚙ Settings" 
+        <TextBlock Text="{DynamicResource Settings_Title}" 
                    FontSize="24" 
                    FontWeight="SemiBold" 
                    Foreground="{StaticResource TextPrimaryBrush}"
@@ -29,13 +29,13 @@
                 <!-- Save Locations -->
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock Text="📁 Save Locations" 
+                        <TextBlock Text="{DynamicResource Settings_SaveLocation}" 
                                    FontSize="14" 
                                    FontWeight="SemiBold" 
                                    Foreground="{StaticResource TextPrimaryBrush}"
                                    Margin="0,0,0,16"/>
                         
-                        <TextBlock Text="Screenshots folder:" 
+                        <TextBlock Text="{DynamicResource Settings_ScreenshotsFolder}" 
                                    Foreground="{StaticResource TextSecondaryBrush}"
                                    FontSize="13"
                                    Margin="0,0,0,6"/>
@@ -48,14 +48,14 @@
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      IsReadOnly="True"/>
                             <Button Grid.Column="1" 
-                                    Content="Browse" 
+                                    Content="{DynamicResource Settings_Browse}" 
                                     Style="{StaticResource SecondaryButtonStyle}"
                                     Padding="12,8"
                                     Margin="8,0,0,0"
                                     Click="BrowseScreenshotPath_Click"/>
                         </Grid>
                         
-                        <TextBlock Text="Videos folder:" 
+                        <TextBlock Text="{DynamicResource Settings_VideosFolder}" 
                                    Foreground="{StaticResource TextSecondaryBrush}"
                                    FontSize="13"
                                    Margin="0,0,0,6"/>
@@ -68,7 +68,7 @@
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      IsReadOnly="True"/>
                             <Button Grid.Column="1" 
-                                    Content="Browse" 
+                                    Content="{DynamicResource Settings_Browse}" 
                                     Style="{StaticResource SecondaryButtonStyle}"
                                     Padding="12,8"
                                     Margin="8,0,0,0"
@@ -80,13 +80,13 @@
                 <!-- Image Settings -->
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock Text="🖼 Image Settings" 
+                        <TextBlock Text="{DynamicResource Settings_ImageSettings}" 
                                    FontSize="14" 
                                    FontWeight="SemiBold" 
                                    Foreground="{StaticResource TextPrimaryBrush}"
                                    Margin="0,0,0,16"/>
                         
-                        <TextBlock Text="Image format:" 
+                        <TextBlock Text="{DynamicResource Settings_ImageFormat}" 
                                    Foreground="{StaticResource TextSecondaryBrush}"
                                    FontSize="13"
                                    Margin="0,0,0,6"/>
@@ -105,13 +105,13 @@
                 <!-- Video Settings -->
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock Text="🎬 Video Settings" 
+                        <TextBlock Text="{DynamicResource Settings_VideoSettings}" 
                                    FontSize="14" 
                                    FontWeight="SemiBold" 
                                    Foreground="{StaticResource TextPrimaryBrush}"
                                    Margin="0,0,0,16"/>
                         
-                        <TextBlock Text="Frame rate (FPS):" 
+                        <TextBlock Text="{DynamicResource Settings_FrameRate}" 
                                    Foreground="{StaticResource TextSecondaryBrush}"
                                    FontSize="13"
                                    Margin="0,0,0,6"/>
@@ -126,7 +126,7 @@
                             <ComboBoxItem Content="60"/>
                         </ComboBox>
 
-                        <TextBlock Text="Video quality:" 
+                        <TextBlock Text="{DynamicResource Settings_VideoQuality}" 
                                    Foreground="{StaticResource TextSecondaryBrush}"
                                    FontSize="13"
                                    Margin="0,0,0,6"/>
@@ -135,12 +135,12 @@
                                   Width="150"
                                   HorizontalAlignment="Left"
                                   Margin="0,0,0,12">
-                            <ComboBoxItem Content="High"/>
-                            <ComboBoxItem Content="Medium" IsSelected="True"/>
-                            <ComboBoxItem Content="Low"/>
+                            <ComboBoxItem Content="{DynamicResource Settings_Quality_High}"/>
+                            <ComboBoxItem Content="{DynamicResource Settings_Quality_Medium}" IsSelected="True"/>
+                            <ComboBoxItem Content="{DynamicResource Settings_Quality_Low}"/>
                         </ComboBox>
 
-                        <TextBlock Text="Video format:" 
+                        <TextBlock Text="{DynamicResource Settings_VideoFormat}" 
                                    Foreground="{StaticResource TextSecondaryBrush}"
                                    FontSize="13"
                                    Margin="0,0,0,6"/>
@@ -156,7 +156,7 @@
                         </ComboBox>
                         
                         <CheckBox x:Name="IncludeCursorCheck" 
-                                  Content="Include cursor in capture"
+                                  Content="{DynamicResource Settings_IncludeCursor}"
                                   Style="{StaticResource ModernCheckBoxStyle}"
                                   Margin="0,0,0,8"/>
                     </StackPanel>
@@ -165,28 +165,28 @@
                 <!-- General Settings -->
                 <Border Style="{StaticResource CardStyle}">
                     <StackPanel>
-                        <TextBlock Text="⚡ General" 
+                        <TextBlock Text="{DynamicResource Settings_General}" 
                                    FontSize="14" 
                                    FontWeight="SemiBold" 
                                    Foreground="{StaticResource TextPrimaryBrush}"
                                    Margin="0,0,0,16"/>
                         
                         <CheckBox x:Name="MinimizeToTrayCheck" 
-                                  Content="Minimize to system tray"
+                                  Content="{DynamicResource Settings_MinimizeToTray}"
                                   Style="{StaticResource ModernCheckBoxStyle}"
                                   Margin="0,0,0,8"/>
                         
                         <CheckBox x:Name="StartMinimizedCheck" 
-                                  Content="Start minimized"
+                                  Content="{DynamicResource Settings_StartMinimized}"
                                   Style="{StaticResource ModernCheckBoxStyle}"
                                   Margin="0,0,0,8"/>
 
                         <CheckBox x:Name="EnableStockTickerCheck" 
-                                  Content="Enable stock ticker"
+                                  Content="{DynamicResource Settings_EnableStockTicker}"
                                   Style="{StaticResource ModernCheckBoxStyle}"
                                   Margin="0,0,0,12"/>
                         
-                        <TextBlock Text="Theme:" 
+                        <TextBlock Text="{DynamicResource Settings_Theme}" 
                                    Foreground="{StaticResource TextSecondaryBrush}"
                                    FontSize="13"
                                    Margin="0,0,0,6"/>
@@ -195,15 +195,79 @@
                                   Width="150"
                                   HorizontalAlignment="Left"
                                   Margin="0,0,0,12">
-                            <ComboBoxItem Content="Dark"/>
-                            <ComboBoxItem Content="Light"/>
+                            <ComboBoxItem Content="{DynamicResource Theme_Dark}"/>
+                            <ComboBoxItem Content="{DynamicResource Theme_Light}"/>
                         </ComboBox>
                         
-                        <TextBlock Text="Stock Symbols (comma separated):"  
+                        <TextBlock Text="{DynamicResource Settings_Language}" 
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="13"
+                                   Margin="0,0,0,6"/>
+                        <ComboBox x:Name="LanguageCombo" 
+                                  Style="{StaticResource ModernComboBoxStyle}"
+                                  Width="150"
+                                  HorizontalAlignment="Left"
+                                  Margin="0,0,0,12">
+                            <ComboBoxItem Content="{DynamicResource Lang_SimplifiedChinese}" Tag="zh-CN"/>
+                            <ComboBoxItem Content="{DynamicResource Lang_TraditionalChinese}" Tag="zh-TW"/>
+                            <ComboBoxItem Content="{DynamicResource Lang_English}" Tag="en-US"/>
+                        </ComboBox>
+                        
+                        <TextBlock Text="{DynamicResource Settings_StockSymbols}"  
                                    Foreground="{StaticResource TextSecondaryBrush}"
                                    FontSize="13"
                                    Margin="0,12,0,6"/>
                         <TextBox x:Name="StockSymbolsBox" 
+                                 Style="{StaticResource ModernTextBoxStyle}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Hotkeys Settings -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Settings_Hotkeys}" 
+                                   FontSize="14" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   Margin="0,0,0,16"/>
+                        
+                        <TextBlock Text="{DynamicResource Settings_ScreenshotHotkey}" 
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="13"
+                                   Margin="0,0,0,6"/>
+                        <TextBox x:Name="ScreenshotHotkeyBox" 
+                                 Style="{StaticResource ModernTextBoxStyle}"
+                                 Margin="0,0,0,12"/>
+                        
+                        <TextBlock Text="{DynamicResource Settings_RegionHotkey}" 
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="13"
+                                   Margin="0,0,0,6"/>
+                        <TextBox x:Name="RegionHotkeyBox" 
+                                 Style="{StaticResource ModernTextBoxStyle}"
+                                 Margin="0,0,0,12"/>
+                        
+                        <TextBlock Text="{DynamicResource Settings_WindowHotkey}" 
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="13"
+                                   Margin="0,0,0,6"/>
+                        <TextBox x:Name="WindowHotkeyBox" 
+                                 Style="{StaticResource ModernTextBoxStyle}"
+                                 Margin="0,0,0,12"/>
+                        
+                        <TextBlock Text="{DynamicResource Settings_RecordHotkey}" 
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="13"
+                                   Margin="0,0,0,6"/>
+                        <TextBox x:Name="RecordHotkeyBox" 
+                                 Style="{StaticResource ModernTextBoxStyle}"
+                                 Margin="0,0,0,12"/>
+                        
+                        <TextBlock Text="{DynamicResource Settings_StopRecordHotkey}" 
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="13"
+                                   Margin="0,0,0,6"/>
+                        <TextBox x:Name="StopRecordHotkeyBox" 
                                  Style="{StaticResource ModernTextBoxStyle}"/>
                     </StackPanel>
                 </Border>
@@ -215,12 +279,12 @@
                     Orientation="Horizontal" 
                     HorizontalAlignment="Right"
                     Margin="0,24,0,0">
-            <Button Content="Cancel" 
+            <Button Content="{DynamicResource Settings_Cancel}" 
                     Style="{StaticResource SecondaryButtonStyle}"
                     Width="100"
                     Margin="0,0,12,0"
                     Click="Cancel_Click"/>
-            <Button Content="Save" 
+            <Button Content="{DynamicResource Settings_Save}" 
                     Style="{StaticResource PrimaryButtonStyle}"
                     Width="100"
                     Click="Save_Click"/>
