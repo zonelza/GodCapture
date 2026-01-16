@@ -11,14 +11,20 @@ public partial class MainWindow : Window
 {
     private readonly HotkeyService _hotkeyService;
     private MainViewModel ViewModel => (MainViewModel)DataContext;
-    private DispatcherTimer _videoTimer;
+    private DispatcherTimer? _videoTimer;
     private bool _isVideoPlaying;
-    private bool _isUserDraggingSlider;
+    private bool _isUserDraggingSlider = false;
 
     public MainWindow()
     {
         InitializeComponent();
         _hotkeyService = new HotkeyService();
+        
+        // Initialize dragging events for slider manually since we handle logic in code-behind
+        VideoProgressSlider.PreviewMouseLeftButtonDown += (s, e) => _isUserDraggingSlider = true;
+        VideoProgressSlider.PreviewMouseLeftButtonUp += (s, e) => _isUserDraggingSlider = false;
+        // Handle case where mouse leaves while dragging
+        VideoProgressSlider.LostMouseCapture += (s, e) => _isUserDraggingSlider = false;
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -124,6 +130,59 @@ public partial class MainWindow : Window
         Application.Current.Shutdown();
     }
 
+    private void OpenSettings_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.OpenSettingsCommand.CanExecute(null))
+        {
+            ViewModel.OpenSettingsCommand.Execute(null);
+        }
+    }
+
+    private void Help_Click(object sender, RoutedEventArgs e)
+    {
+        System.Windows.MessageBox.Show(
+            "Screen Capture - Usage Help\n\n" +
+            "SCREENSHOT:\n" +
+            "• Full Screen - Captures entire screen\n" +
+            "• Region - Select a specific area to capture\n" +
+            "• Window - Click on any window to capture it\n\n" +
+            "RECORDING:\n" +
+            "• Full Screen - Records entire screen\n" +
+            "• Region - Records a specific area\n" +
+            "• Window - Records a specific window\n" +
+            "• Use Pause/Resume during recording\n" +
+            "• Click Stop to finish and save video\n\n" +
+            "HOTKEYS:\n" +
+            "• Ctrl+Shift+S - Quick Screenshot\n" +
+            "• Ctrl+Shift+R - Start Recording\n" +
+            "• Ctrl+Shift+X - Stop Recording\n\n" +
+            "PREVIEW:\n" +
+            "• Edit - Open image editor\n" +
+            "• Save - Save to configured folder\n" +
+            "• Copy - Copy to clipboard\n\n" +
+            "SETTINGS:\n" +
+            "• Configure save location\n" +
+            "• Set video quality and format\n" +
+            "• Enable/disable stock ticker\n" +
+            "• Customize hotkeys",
+            "Help - Screen Capture",
+            System.Windows.MessageBoxButton.OK,
+            System.Windows.MessageBoxImage.Information);
+    }
+
+    private void About_Click(object sender, RoutedEventArgs e)
+    {
+        System.Windows.MessageBox.Show(
+            "Screen Capture Application\n\n" +
+            "Version: 1.0.0\n\n" +
+            "A powerful screen capture and recording tool with advanced features.\n\n" +
+            "© 2026 Screen Capture\n" +
+            "All rights reserved.",
+            "About Screen Capture",
+            System.Windows.MessageBoxButton.OK,
+            System.Windows.MessageBoxImage.Information);
+    }
+
     #region Video Player Controls
 
     private void VideoPlayer_MediaOpened(object sender, RoutedEventArgs e)
@@ -180,7 +239,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void VideoTimer_Tick(object sender, EventArgs e)
+    private void VideoTimer_Tick(object? sender, EventArgs e)
     {
         if (!_isUserDraggingSlider && VideoPlayer.NaturalDuration.HasTimeSpan)
         {

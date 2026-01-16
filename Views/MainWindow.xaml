@@ -23,12 +23,56 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <!-- Menu Bar -->
+        <Menu Grid.Row="0" Background="{StaticResource BackgroundBrush}" Padding="4,2">
+            <Menu.Resources>
+                <Style TargetType="MenuItem">
+                    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                    <Setter Property="Padding" Value="12,6"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="MenuItem">
+                                <Border x:Name="border" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="4">
+                                    <Grid>
+                                        <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                                        <Popup x:Name="PART_Popup" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" 
+                                               Placement="Bottom" AllowsTransparency="True" Focusable="False">
+                                            <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" 
+                                                    BorderThickness="1" CornerRadius="8" Padding="4" Margin="0,2,0,0">
+                                                <ItemsPresenter/>
+                                            </Border>
+                                        </Popup>
+                                    </Grid>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsHighlighted" Value="True">
+                                        <Setter TargetName="border" Property="Background" Value="{StaticResource SurfaceHoverBrush}"/>
+                                    </Trigger>
+                                    <Trigger Property="Role" Value="SubmenuItem">
+                                        <Setter Property="Padding" Value="12,8"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Menu.Resources>
+            <MenuItem Header="File">
+                <MenuItem Header="Settings" Click="OpenSettings_Click"/>
+                <MenuItem Header="Help" Click="Help_Click"/>
+                <MenuItem Header="About" Click="About_Click"/>
+                <Separator/>
+                <MenuItem Header="Exit" Click="Exit_Click"/>
+            </MenuItem>
+        </Menu>
+
         <!-- Title Bar -->
-        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" Padding="24,16">
+        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" Padding="16,10">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -37,42 +81,77 @@
                 </Grid.ColumnDefinitions>
                 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Image Source="/Assets/Camera.png" Width="96" Height="96" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <Image Source="/Assets/Camera.png" Width="48" Height="48" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock Text="Screen Capture" 
-                               FontSize="20" 
+                               FontSize="18" 
                                FontWeight="SemiBold" 
                                Foreground="{StaticResource TextPrimaryBrush}"
                                VerticalAlignment="Center"/>
                 </StackPanel>
 
                 <!-- Stock Ticker -->
-                <Grid Grid.Column="1" Margin="32,0" Visibility="{Binding ShowStockTicker, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <TextBlock Text="{Binding StockTickerText}" 
+                <Grid Grid.Column="1" Margin="32,0" Visibility="{Binding StockTickerEnabled, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding StockTickerText}" 
                                Foreground="White" 
                                FontSize="15"
                                FontFamily="Consolas"
                                FontWeight="SemiBold"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis"/>
+                               TextTrimming="CharacterEllipsis"
+                               Visibility="{Binding StockTickerVisible, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    
+                    <Button Grid.Column="1"
+                            Command="{Binding ToggleStockTickerVisibilityCommand}"
+                            Style="{StaticResource IconButtonStyle}"
+                            Margin="8,0,0,0"
+                            ToolTip="Toggle Stock Ticker Visibility"
+                            Width="24"
+                            Height="24">
+                        <TextBlock Text="{Binding StockTickerVisible, Converter={StaticResource VisibilityToIconConverter}}" 
+                                   FontSize="14"/>
+                    </Button>
                 </Grid>
                 
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
-                    <Button Content="📌" 
-                            Command="{Binding ToggleAlwaysOnTopCommand}"
+                    <Button Command="{Binding ToggleAlwaysOnTopCommand}"
                             ToolTip="Toggle Always on Top"
-                            FontSize="18"
+                            Style="{StaticResource IconButtonStyle}"
                             Margin="0,0,8,0">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding WindowAlwaysOnTop}" Value="True">
-                                        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}"/>
-                                        <Setter Property="FontWeight" Value="Bold"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
+                        <Grid Width="18" Height="18">
+                            <Path x:Name="PinPath" 
+                                  Data="M12,2 L12,6 L14,8 L14,10 L9,10 L9,16 L8,16 L8,10 L3,10 L3,8 L5,6 L5,2 L7,2 L7,5 L10,5 L10,2 Z"
+                                  Fill="{StaticResource TextPrimaryBrush}"
+                                  Stretch="Uniform"
+                                  RenderTransformOrigin="0.5,0.5">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Setter Property="RenderTransform">
+                                            <Setter.Value>
+                                                <RotateTransform Angle="0"/>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Setter Property="Opacity" Value="1"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding WindowAlwaysOnTop}" Value="False">
+                                                <Setter Property="RenderTransform">
+                                                    <Setter.Value>
+                                                        <RotateTransform Angle="45"/>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Setter Property="Opacity" Value="0.5"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+                        </Grid>
                     </Button>
                     <Button Content="⚙" 
                             Style="{StaticResource IconButtonStyle}"
@@ -84,11 +163,11 @@
         </Border>
 
         <!-- Main Content -->
-        <Grid Grid.Row="1" Margin="24">
+        <Grid Grid.Row="2" Margin="16">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/> <!-- Actions -->
-                <ColumnDefinition Width="24"/> <!-- Spacer -->
-                <ColumnDefinition Width="400"/> <!-- Preview -->
+                <ColumnDefinition Width="16"/> <!-- Spacer -->
+                <ColumnDefinition Width="1.2*"/> <!-- Preview -->
             </Grid.ColumnDefinitions>
 
             <!-- Processing Overlay -->
@@ -110,82 +189,78 @@
             </Grid>
 
             <!-- Actions Panel -->
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel>
+            <StackPanel Grid.Column="0">
                     
-                    <!-- Screenshot Actions -->
-                    <Border Style="{StaticResource CardStyle}" Margin="0,0,0,24">
+                <!-- Screenshot Actions -->
+                <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" 
+                        BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,16">
                         <StackPanel>
                             <TextBlock Text="📸 Screenshot" 
-                                       FontSize="18" 
+                                       FontSize="16" 
                                        FontWeight="Bold" 
                                        Foreground="{StaticResource TextPrimaryBrush}"
-                                       Margin="0,0,0,16"/>
+                                       Margin="0,0,0,10"/>
                             
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
                                 <!-- Full Screen -->
                                 <Button Grid.Column="0" 
                                         Style="{StaticResource LargeActionButtonStyle}"
-                                        Command="{Binding CaptureScreenCommand}">
+                                        Command="{Binding CaptureScreenCommand}"
+                                        Height="80">
                                     <StackPanel>
-                                        <TextBlock Text="🖥️" FontSize="32" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                                        <TextBlock Text="Full Screen" FontWeight="SemiBold"/>
+                                        <TextBlock Text="🖥️" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                        <TextBlock Text="Full Screen" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
 
                                 <!-- Region -->
                                 <Button Grid.Column="2" 
                                         Style="{StaticResource LargeActionButtonStyle}"
-                                        Command="{Binding CaptureRegionCommand}">
+                                        Command="{Binding CaptureRegionCommand}"
+                                        Height="80">
                                     <StackPanel>
-                                        <TextBlock Text="⛶" FontSize="32" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                                        <TextBlock Text="Region" FontWeight="SemiBold"/>
+                                        <TextBlock Text="⛶" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                        <TextBlock Text="Region" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
 
                                 <!-- Window -->
                                 <Button Grid.Column="4" 
                                         Style="{StaticResource LargeActionButtonStyle}"
-                                        Command="{Binding CaptureWindowCommand}">
+                                        Command="{Binding CaptureWindowCommand}"
+                                        Height="80">
                                     <StackPanel>
-                                        <TextBlock Text="🔲" FontSize="32" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                                        <TextBlock Text="Window" FontWeight="SemiBold"/>
+                                        <TextBlock Text="🔲" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                        <TextBlock Text="Window" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                             </Grid>
-                            
-                            <!-- Scrolling Screenshot Option -->
-                            <CheckBox x:Name="ScrollingScreenshotCheckBox"
-                                      Content="Enable scrolling screenshot (for Window capture)"
-                                      IsChecked="{Binding EnableScrollingScreenshot}"
-                                      Foreground="{StaticResource TextSecondaryBrush}"
-                                      Margin="0,16,0,0"
-                                      ToolTip="Automatically scroll and capture the entire window content"/>
                         </StackPanel>
                     </Border>
 
-                    <!-- Recording Actions -->
-                    <Border Style="{StaticResource CardStyle}">
+                <!-- Recording Actions -->
+                <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" 
+                        BorderThickness="1" CornerRadius="8" Padding="12">
                         <StackPanel>
                             <TextBlock Text="🎬 Recording" 
-                                       FontSize="18" 
+                                       FontSize="16" 
                                        FontWeight="Bold" 
                                        Foreground="{StaticResource TextPrimaryBrush}"
-                                       Margin="0,0,0,16"/>
+                                       Margin="0,0,0,10"/>
 
                             <!-- Active Recording State -->
                             <Border Background="{StaticResource BackgroundBrush}" 
-                                    CornerRadius="8" 
-                                    Padding="16"
-                                    Margin="0,0,0,16"
+                                    CornerRadius="6" 
+                                    Padding="10"
+                                    Margin="0,0,0,10"
                                     Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -209,7 +284,7 @@
                                             </Ellipse.Style>
                                         </Ellipse>
                                         <TextBlock Text="{Binding RecordingTime}" 
-                                                   FontSize="24" 
+                                                   FontSize="16" 
                                                    FontWeight="Bold"
                                                    FontFamily="Consolas"
                                                    Foreground="{StaticResource TextPrimaryBrush}"/>
@@ -239,49 +314,52 @@
                             <Grid Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Inverse}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
                                 <!-- Full Screen Record -->
                                 <Button Grid.Column="0" 
                                         Style="{StaticResource LargeActionButtonStyle}"
-                                        Command="{Binding StartRecordingCommand}">
+                                        Command="{Binding StartRecordingCommand}"
+                                        Height="80">
                                     <StackPanel>
-                                        <TextBlock Text="⏺️" FontSize="32" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                                        <TextBlock Text="Full Screen" FontWeight="SemiBold"/>
+                                        <TextBlock Text="⏺️" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                        <TextBlock Text="Full Screen" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
 
                                 <!-- Region Record -->
                                 <Button Grid.Column="2" 
                                         Style="{StaticResource LargeActionButtonStyle}"
-                                        Command="{Binding StartRegionRecordingCommand}">
+                                        Command="{Binding StartRegionRecordingCommand}"
+                                        Height="80">
                                     <StackPanel>
-                                        <TextBlock Text="⛶" FontSize="32" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                                        <TextBlock Text="Region" FontWeight="SemiBold"/>
+                                        <TextBlock Text="⛶" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                        <TextBlock Text="Region" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                                 
                                 <!-- Window Record -->
                                 <Button Grid.Column="4" 
                                         Style="{StaticResource LargeActionButtonStyle}"
-                                        Command="{Binding StartWindowRecordingCommand}">
+                                        Command="{Binding StartWindowRecordingCommand}"
+                                        Height="80">
                                     <StackPanel>
-                                        <TextBlock Text="🔲" FontSize="32" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                                        <TextBlock Text="Window" FontWeight="SemiBold"/>
+                                        <TextBlock Text="🔲" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                        <TextBlock Text="Window" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                             </Grid>
                         </StackPanel>
                     </Border>
-                </StackPanel>
-            </ScrollViewer>
+            </StackPanel>
 
             <!-- Right Panel - Preview -->
-            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+            <Border Grid.Column="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" 
+                    BorderThickness="1" CornerRadius="8" Padding="12">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -290,10 +368,10 @@
                     </Grid.RowDefinitions>
                     
                     <TextBlock Text="🖼 Preview" 
-                               FontSize="18" 
+                               FontSize="16" 
                                FontWeight="Bold" 
                                Foreground="{StaticResource TextPrimaryBrush}"
-                               Margin="0,0,0,16"/>
+                               Margin="0,0,0,10"/>
                     
                     <!-- Empty State -->
                     <Border Grid.Row="1" 
@@ -427,7 +505,7 @@
         </Grid>
 
         <!-- Status Bar -->
-        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" Padding="24,12">
+        <Border Grid.Row="3" Background="{StaticResource SurfaceBrush}" Padding="24,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>

@@ -12,6 +12,7 @@
                 <ResourceDictionary Source="Styles/Controls.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+            <converters:VisibilityToIconConverter x:Key="VisibilityToIconConverter"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -19,7 +19,6 @@ public class MainViewModel : BaseViewModel
     private readonly ScreenCaptureService _captureService;
     private readonly ScreenRecorderService _recorderService;
     private readonly StockService _stockService;
-    private readonly ScrollingScreenshotService _scrollingScreenshotService;
     private readonly AppSettings _settings;
 
     private BitmapSource? _lastCapture;
@@ -34,7 +33,7 @@ public class MainViewModel : BaseViewModel
     private bool _isProcessing;
     private bool _showPreview;
     private bool _windowAlwaysOnTop;
-    private bool _enableScrollingScreenshot;
+    private bool _stockTickerVisible = true;
     private System.Windows.Threading.DispatcherTimer _stockDataTimer;
     private System.Windows.Threading.DispatcherTimer _stockDisplayTimer;
     private List<StockInfo> _currentStocks = new();
@@ -47,7 +46,6 @@ public class MainViewModel : BaseViewModel
         _captureService = new ScreenCaptureService(_settings);
         _recorderService = new ScreenRecorderService(_settings);
         _stockService = new StockService();
-        _scrollingScreenshotService = new ScrollingScreenshotService();
 
         _recorderService.StateChanged += OnRecordingStateChanged;
         _recorderService.RecordingTimeUpdated += OnRecordingTimeUpdated;
@@ -71,31 +69,59 @@ public class MainViewModel : BaseViewModel
         OpenSaveFolderCommand = new RelayCommand(OpenSaveFolder);
         OpenSettingsCommand = new RelayCommand(OpenSettings);
         ToggleAlwaysOnTopCommand = new RelayCommand(ToggleAlwaysOnTop);
+        ToggleStockTickerVisibilityCommand = new RelayCommand(ToggleStockTickerVisibility);
         EditImageCommand = new RelayCommand(EditImage, () => LastCapture != null && !IsProcessing);
 
         // Timer for fetching stock data (every 30 seconds)
         _stockDataTimer = new System.Windows.Threading.DispatcherTimer();
         _stockDataTimer.Interval = TimeSpan.FromSeconds(30);
         _stockDataTimer.Tick += async (s, e) => await RefreshStockData();
-        _stockDataTimer.Start();
 
         // Timer for rotating stock display (every 3 seconds)
         _stockDisplayTimer = new System.Windows.Threading.DispatcherTimer();
         _stockDisplayTimer.Interval = TimeSpan.FromSeconds(3);
         _stockDisplayTimer.Tick += (s, e) => RotateTicker();
-        _stockDisplayTimer.Start();
 
-        // Initial update
-        _ = RefreshStockData();
+        UpdateStockTimersState();
+
+        // Initial update if enabled
+        if (StockTickerEnabled)
+        {
+            _stockTickerVisible = true;
+            _ = RefreshStockData();
+        }
+        else
+        {
+            _stockTickerVisible = false;
+        }
+    }
+
+    private void UpdateStockTimersState()
+    {
+        if (StockTickerEnabled)
+        {
+            _stockDataTimer.Start();
+            _stockDisplayTimer.Start();
+        }
+        else
+        {
+            _stockDataTimer.Stop();
+            _stockDisplayTimer.Stop();
+            _stockTickerVisible = false;
+            OnPropertyChanged(nameof(StockTickerVisible));
+        }
     }
 
     private async Task RefreshStockData()
     {
+        if (!StockTickerEnabled) return;
+
         try
         {
             _currentStocks = await _stockService.GetStockDataAsync(_settings.StockSymbols);
-            if (_currentStocks.Count > 0 && StockTickerText == "Loading stocks...")
+            if (_currentStocks.Count > 0)
             {
+                _currentStockIndex = 0;
                 RotateTicker();
             }
         }
@@ -107,15 +133,16 @@ public class MainViewModel : BaseViewModel
 
     private void RotateTicker()
     {
-        if (_currentStocks.Count == 0) return;
+        if (!StockTickerEnabled || _currentStocks.Count == 0) return;
 
-        _currentStockIndex = (_currentStockIndex + 1) % _currentStocks.Count;
         var stock = _currentStocks[_currentStockIndex];
         
         var arrow = stock.Change >= 0 ? "↑" : "↓";
         var sign = stock.Change >= 0 ? "+" : "";
         
         StockTickerText = $"{stock.Symbol}: {stock.Price:F2} {arrow} {sign}{stock.Change:F2} ({sign}{stock.ChangePercent:F2}%)  Open: {stock.Open:F2}  Prev: {stock.PreviousClose:F2}";
+        
+        _currentStockIndex = (_currentStockIndex + 1) % _currentStocks.Count;
     }
 
     public string StockTickerText
@@ -196,22 +223,35 @@ public class MainViewModel : BaseViewModel
         set => SetProperty(ref _windowAlwaysOnTop, value);
     }
 
-    public bool EnableScrollingScreenshot
+    public bool StockTickerEnabled
     {
-        get => _enableScrollingScreenshot;
-        set => SetProperty(ref _enableScrollingScreenshot, value);
-    }
-
-    public bool ShowStockTicker
-    {
-        get => _settings.ShowStockTicker;
+        get => _settings.EnableStockTicker;
         set
         {
-            if (_settings.ShowStockTicker != value)
+            if (_settings.EnableStockTicker != value)
             {
-                _settings.ShowStockTicker = value;
+                _settings.EnableStockTicker = value;
                 OnPropertyChanged();
+                UpdateStockTimersState();
+                if (value)
+                {
+                    _stockTickerVisible = true;
+                    OnPropertyChanged(nameof(StockTickerVisible));
+                    _ = RefreshStockData();
+                }
                 _settings.Save();
+            }
+        }
+    }
+
+    public bool StockTickerVisible
+    {
+        get => _stockTickerVisible && StockTickerEnabled;
+        set
+        {
+            if (SetProperty(ref _stockTickerVisible, value))
+            {
+                OnPropertyChanged();
             }
         }
     }
@@ -232,6 +272,7 @@ public class MainViewModel : BaseViewModel
     public ICommand OpenSaveFolderCommand { get; }
     public ICommand OpenSettingsCommand { get; }
     public ICommand ToggleAlwaysOnTopCommand { get; }
+    public ICommand ToggleStockTickerVisibilityCommand { get; }
     public ICommand EditImageCommand { get; }
 
     private void CaptureScreen()
@@ -285,17 +326,8 @@ public class MainViewModel : BaseViewModel
             {
                 try
                 {
-                    if (EnableScrollingScreenshot)
-                    {
-                        StatusMessage = "Capturing scrolling window...";
-                        LastCapture = _scrollingScreenshotService.CaptureScrollingWindow(overlay.SelectedWindowHandle);
-                        StatusMessage = "Scrolling window captured";
-                    }
-                    else
-                    {
-                        LastCapture = _captureService.CaptureWindow(overlay.SelectedWindowHandle);
-                        StatusMessage = "Window captured";
-                    }
+                    LastCapture = _captureService.CaptureWindow(overlay.SelectedWindowHandle);
+                    StatusMessage = "Window captured";
                     IsImagePreview = true;
                     IsVideoPreview = false;
                     ShowPreview = true;
@@ -469,9 +501,10 @@ public class MainViewModel : BaseViewModel
     private void OpenSettings()
     {
         var settingsWindow = new Views.SettingsWindow(_settings);
+        settingsWindow.Owner = Application.Current.MainWindow;
         if (settingsWindow.ShowDialog() == true)
         {
-            OnPropertyChanged(nameof(ShowStockTicker));
+            OnPropertyChanged(nameof(StockTickerEnabled));
             _ = RefreshStockData();
         }
     }
@@ -482,6 +515,12 @@ public class MainViewModel : BaseViewModel
         _settings.WindowAlwaysOnTop = WindowAlwaysOnTop;
         _settings.Save();
         StatusMessage = WindowAlwaysOnTop ? "Window pinned (Always on Top)" : "Window unpinned";
+    }
+
+    private void ToggleStockTickerVisibility()
+    {
+        _stockTickerVisible = !_stockTickerVisible;
+        OnPropertyChanged(nameof(StockTickerVisible));
     }
 
     private void EditImage()

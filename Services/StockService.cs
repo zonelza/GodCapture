@@ -81,7 +81,19 @@ public class StockService
         response.EnsureSuccessStatusCode();
         
         var responseBytes = await response.Content.ReadAsByteArrayAsync();
-        var responseString = System.Text.Encoding.UTF8.GetString(responseBytes);
+        
+        // Sina API uses GBK encoding for Chinese stocks
+        System.Text.Encoding encoding;
+        try
+        {
+            System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+            encoding = System.Text.Encoding.GetEncoding("GBK");
+        }
+        catch
+        {
+            encoding = System.Text.Encoding.UTF8;
+        }
+        var responseString = encoding.GetString(responseBytes);
 
         switch (provider)
         {
@@ -108,49 +120,82 @@ public class StockService
     private List<StockInfo> ParseSinaResponse(string response, string[] rawSymbols)
     {
         var stockList = new List<StockInfo>();
-        var lines = response.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
         
-        // Regex to parse: var hq_str_sz000001="Payh,10.00,...";
-        var regex = new Regex(@"var\s+hq_str_([a-zA-Z0-9_]+)\s*=\s*""([^""]*)""");
-
-        for (int i = 0; i < lines.Length; i++)
+        // Split by semicolon which separates each stock entry
+        var entries = response.Split(';');
+        
+        foreach (var entry in entries)
         {
-            var line = lines[i];
-            var match = regex.Match(line);
+            if (string.IsNullOrWhiteSpace(entry)) continue;
             
-            if (!match.Success) continue;
-            
-            var symbolCode = match.Groups[1].Value;
-            var data = match.Groups[2].Value;
-            var values = data.Split(',');
-
-            if (values.Length < 4) continue;
-
-            var displaySymbol = symbolCode.StartsWith("gb_") ? symbolCode.Substring(3).ToUpper() : symbolCode.ToUpper();
-            var info = new StockInfo { Symbol = displaySymbol };
-
-            if (symbolCode.StartsWith("gb_"))
+            try
             {
-                if (decimal.TryParse(values[1], NumberStyles.Any, CultureInfo.InvariantCulture, out var current)) info.Price = current;
-                if (decimal.TryParse(values[4], NumberStyles.Any, CultureInfo.InvariantCulture, out var change)) info.Change = change;
-                if (decimal.TryParse(values[2], NumberStyles.Any, CultureInfo.InvariantCulture, out var pct)) info.ChangePercent = pct;
-                if (decimal.TryParse(values[5], NumberStyles.Any, CultureInfo.InvariantCulture, out var open)) info.Open = open;
-                info.PreviousClose = info.Price - info.Change;
-            }
-            else
-            {
-                if (decimal.TryParse(values[3], NumberStyles.Any, CultureInfo.InvariantCulture, out var current)) info.Price = current;
-                if (decimal.TryParse(values[2], NumberStyles.Any, CultureInfo.InvariantCulture, out var prevClose)) info.PreviousClose = prevClose;
-                if (decimal.TryParse(values[1], NumberStyles.Any, CultureInfo.InvariantCulture, out var open)) info.Open = open;
+                // Format: var hq_str_sh601166="兴业银行,20.32,20.51,..."
+                var eqPos = entry.IndexOf('=');
+                if (eqPos == -1) continue;
+                
+                // Extract symbol from variable name
+                var varPart = entry.Substring(0, eqPos);
+                var underscorePos = varPart.LastIndexOf('_');
+                if (underscorePos == -1) continue;
+                
+                var symbolCode = varPart.Substring(underscorePos + 1).Trim();
+                
+                // Extract data from quotes
+                var firstQuote = entry.IndexOf('"');
+                var lastQuote = entry.LastIndexOf('"');
+                if (firstQuote == -1 || lastQuote <= firstQuote) continue;
+                
+                var dataStr = entry.Substring(firstQuote + 1, lastQuote - firstQuote - 1);
+                if (string.IsNullOrWhiteSpace(dataStr)) continue;
+                
+                var values = dataStr.Split(',');
+                if (values.Length < 4) continue;
 
-                if (info.PreviousClose != 0)
+                var displaySymbol = symbolCode.ToUpper();
+                if (displaySymbol.StartsWith("GB_"))
+                    displaySymbol = displaySymbol.Substring(3);
+                    
+                var info = new StockInfo { Symbol = displaySymbol };
+
+                if (symbolCode.StartsWith("gb_", StringComparison.OrdinalIgnoreCase))
                 {
-                    info.Change = info.Price - info.PreviousClose;
-                    info.ChangePercent = Math.Round((info.Change / info.PreviousClose) * 100, 2);
+                    // US stocks format
+                    decimal.TryParse(values[1], NumberStyles.Any, CultureInfo.InvariantCulture, out var price);
+                    decimal.TryParse(values[2], NumberStyles.Any, CultureInfo.InvariantCulture, out var pct);
+                    decimal.TryParse(values[4], NumberStyles.Any, CultureInfo.InvariantCulture, out var change);
+                    decimal.TryParse(values[5], NumberStyles.Any, CultureInfo.InvariantCulture, out var open);
+                    
+                    info.Price = price;
+                    info.Change = change;
+                    info.ChangePercent = pct;
+                    info.Open = open;
+                    info.PreviousClose = price - change;
                 }
-            }
+                else
+                {
+                    // Chinese stocks format: name,open,prevClose,current,...
+                    decimal.TryParse(values[1], NumberStyles.Any, CultureInfo.InvariantCulture, out var open);
+                    decimal.TryParse(values[2], NumberStyles.Any, CultureInfo.InvariantCulture, out var prevClose);
+                    decimal.TryParse(values[3], NumberStyles.Any, CultureInfo.InvariantCulture, out var current);
+                    
+                    info.Price = current;
+                    info.Open = open;
+                    info.PreviousClose = prevClose;
+                    
+                    if (prevClose != 0)
+                    {
+                        info.Change = current - prevClose;
+                        info.ChangePercent = Math.Round((info.Change / prevClose) * 100, 2);
+                    }
+                }
 
-            stockList.Add(info);
+                stockList.Add(info);
+            }
+            catch
+            {
+                continue;
+            }
         }
 
         return stockList;
@@ -168,9 +213,12 @@ public class StockService
 
             var values = line.Split('~');
             if (values.Length < 5) continue;
-
-            var symbol = values[0].Replace("v_", "").ToUpper();
-            var info = new StockInfo { Symbol = symbol };
+            
+            var symbolPart = values[0].Split('=')[0]; 
+            var symbol = symbolPart.Replace("v_", "").ToUpper();
+            var nameFull = values[1].Trim();
+            var name = nameFull.Length >= 2 ? nameFull.Substring(0, 2) : nameFull;
+            var info = new StockInfo { Symbol = $"{symbol} {name}" };
 
             if (decimal.TryParse(values[3], NumberStyles.Any, CultureInfo.InvariantCulture, out var current)) info.Price = current;
             if (decimal.TryParse(values[4], NumberStyles.Any, CultureInfo.InvariantCulture, out var prevClose)) info.PreviousClose = prevClose;

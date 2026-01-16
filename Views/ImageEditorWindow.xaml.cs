@@ -68,8 +68,7 @@ public partial class ImageEditorWindow : Window
     private void ImageEditorWindow_Loaded(object sender, RoutedEventArgs e)
     {
         MainImage.Source = _currentImage;
-        UpdateImageSize();
-        FitToWindow();
+        SetZoom(1.0); // 默认100%缩放
         UpdateStatus("Ready");
     }
 
@@ -939,10 +938,13 @@ public partial class ImageEditorWindow : Window
                     height = size;
                 }
                 
-                Canvas.SetLeft(_previewShape, x);
-                Canvas.SetTop(_previewShape, y);
-                _previewShape.Width = width;
-                _previewShape.Height = height;
+                if (_previewShape != null)
+                {
+                    Canvas.SetLeft(_previewShape, x);
+                    Canvas.SetTop(_previewShape, y);
+                    _previewShape.Width = width;
+                    _previewShape.Height = height;
+                }
                 break;
                 
             case EditTool.Line:

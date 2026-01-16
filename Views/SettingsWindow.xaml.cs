@@ -42,6 +42,17 @@ public partial class SettingsWindow : Window
         IncludeCursorCheck.IsChecked = _settings.IncludeCursor;
         MinimizeToTrayCheck.IsChecked = _settings.MinimizeToTray;
         StartMinimizedCheck.IsChecked = _settings.StartMinimized;
+        EnableStockTickerCheck.IsChecked = _settings.EnableStockTicker;
+        
+        foreach (System.Windows.Controls.ComboBoxItem item in ThemeCombo.Items)
+        {
+            if (item.Content.ToString() == _settings.Theme)
+            {
+                ThemeCombo.SelectedItem = item;
+                break;
+            }
+        }
+        
         StockSymbolsBox.Text = _settings.StockSymbols;
     }
 
@@ -94,7 +105,13 @@ public partial class SettingsWindow : Window
         _settings.IncludeCursor = IncludeCursorCheck.IsChecked ?? true;
         _settings.MinimizeToTray = MinimizeToTrayCheck.IsChecked ?? true;
         _settings.StartMinimized = StartMinimizedCheck.IsChecked ?? false;
-        _settings.ShowStockTicker = ShowStockTickerCheck.IsChecked ?? false;
+        _settings.EnableStockTicker = EnableStockTickerCheck.IsChecked ?? false;
+        
+        if (ThemeCombo.SelectedItem is System.Windows.Controls.ComboBoxItem themeItem)
+        {
+            _settings.Theme = themeItem.Content.ToString() ?? "Dark";
+        }
+        
         _settings.StockSymbols = StockSymbolsBox.Text;
 
         _settings.Save();

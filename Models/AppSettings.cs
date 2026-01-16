@@ -17,17 +17,17 @@ public class AppSettings
     public bool MinimizeToTray { get; set; } = true;
     public bool StartMinimized { get; set; } = false;
     
-    public string StockSymbols { get; set; } = "sh601166,AAPL,MSFT";
-    public bool ShowStockTicker { get; set; } = false;
+    public string StockSymbols { get; set; } = "";
+    public bool EnableStockTicker { get; set; } = false;
     public bool WindowAlwaysOnTop { get; set; } = false;
+    public string Theme { get; set; } = "Dark"; // Dark, Light
 
     public string ScreenshotHotkey { get; set; } = "Ctrl+Shift+S";
     public string RecordHotkey { get; set; } = "Ctrl+Shift+R";
     public string StopRecordHotkey { get; set; } = "Ctrl+Shift+X";
 
     private static readonly string SettingsPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "ScreenCapture",
+        AppDomain.CurrentDomain.BaseDirectory,
         "settings.json");
 
     public static AppSettings Load()
@@ -37,10 +37,20 @@ public class AppSettings
             if (File.Exists(SettingsPath))
             {
                 var json = File.ReadAllText(SettingsPath);
-                return JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
+                var options = new JsonSerializerOptions
+                {
+                    ReadCommentHandling = JsonCommentHandling.Skip,
+                    AllowTrailingCommas = true,
+                    PropertyNameCaseInsensitive = true
+                };
+                return JsonSerializer.Deserialize<AppSettings>(json, options) ?? new AppSettings();
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            // Fallback to defaults if loading fails
+            System.Diagnostics.Debug.WriteLine($"Error loading settings: {ex.Message}");
+        }
         return new AppSettings();
     }
 
