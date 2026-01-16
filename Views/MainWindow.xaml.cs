@@ -1,9 +1,11 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Threading;
 using ScreenCapture.Services;
 using ScreenCapture.ViewModels;
 using Application = System.Windows.Application;
+using WinPoint = System.Windows.Point;
 
 namespace ScreenCapture.Views;
 
@@ -14,6 +16,8 @@ public partial class MainWindow : Window
     private DispatcherTimer? _videoTimer;
     private bool _isVideoPlaying;
     private bool _isUserDraggingSlider = false;
+    private bool _isDraggingImage = false;
+    private WinPoint _dragStartPoint;
 
     public MainWindow()
     {
@@ -159,7 +163,15 @@ public partial class MainWindow : Window
             "PREVIEW:\n" +
             "• Edit - Open image editor\n" +
             "• Save - Save to configured folder\n" +
-            "• Copy - Copy to clipboard\n\n" +
+            "• Copy - Copy to clipboard\n" +
+            "• Sticky - Create floating comparison window\n" +
+            "• Drag image outside window to create sticky\n\n" +
+            "STICKY WINDOWS:\n" +
+            "• Drag preview image out to create floating window\n" +
+            "• Windows auto-snap to screen edges\n" +
+            "• Windows auto-snap to each other\n" +
+            "• Perfect for comparing multiple screenshots\n" +
+            "• Click X to close individual sticky windows\n\n" +
             "SETTINGS:\n" +
             "• Configure save location\n" +
             "• Set video quality and format\n" +
@@ -253,6 +265,57 @@ public partial class MainWindow : Window
         var current = VideoPlayer.Position;
         var total = VideoPlayer.NaturalDuration.HasTimeSpan ? VideoPlayer.NaturalDuration.TimeSpan : TimeSpan.Zero;
         TimeDisplay.Text = $"{current:mm\\:ss} / {total:mm\\:ss}";
+    }
+
+    #endregion
+
+    #region Image Preview Drag and Drop
+
+    private void PreviewImage_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed && ViewModel.LastCapture != null)
+        {
+            _isDraggingImage = true;
+            _dragStartPoint = e.GetPosition(this);
+        }
+    }
+
+    private void PreviewImage_MouseMove(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (_isDraggingImage && e.LeftButton == MouseButtonState.Pressed && ViewModel.LastCapture != null)
+        {
+            WinPoint currentPosition = e.GetPosition(this);
+            System.Windows.Vector diff = _dragStartPoint - currentPosition;
+
+            if (Math.Abs(diff.X) > SystemParameters.MinimumHorizontalDragDistance ||
+                Math.Abs(diff.Y) > SystemParameters.MinimumVerticalDragDistance)
+            {
+                _isDraggingImage = false;
+
+                WinPoint screenPosition = PointToScreen(currentPosition);
+                
+                var windowBounds = new System.Drawing.Rectangle(
+                    (int)Left, 
+                    (int)Top, 
+                    (int)ActualWidth, 
+                    (int)ActualHeight);
+
+                if (screenPosition.X < windowBounds.Left || 
+                    screenPosition.X > windowBounds.Right ||
+                    screenPosition.Y < windowBounds.Top || 
+                    screenPosition.Y > windowBounds.Bottom)
+                {
+                    if (ViewModel.CreateStickyWindowCommand.CanExecute(null))
+                    {
+                        ViewModel.CreateStickyWindowCommand.Execute(null);
+                    }
+                }
+            }
+        }
+        else if (e.LeftButton == MouseButtonState.Released)
+        {
+            _isDraggingImage = false;
+        }
     }
 
     #endregion

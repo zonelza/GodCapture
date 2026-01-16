@@ -71,6 +71,7 @@ public class MainViewModel : BaseViewModel
         ToggleAlwaysOnTopCommand = new RelayCommand(ToggleAlwaysOnTop);
         ToggleStockTickerVisibilityCommand = new RelayCommand(ToggleStockTickerVisibility);
         EditImageCommand = new RelayCommand(EditImage, () => LastCapture != null && !IsProcessing);
+        CreateStickyWindowCommand = new RelayCommand(CreateStickyWindow, () => LastCapture != null && !IsProcessing);
 
         // Timer for fetching stock data (every 30 seconds)
         _stockDataTimer = new System.Windows.Threading.DispatcherTimer();
@@ -274,6 +275,7 @@ public class MainViewModel : BaseViewModel
     public ICommand ToggleAlwaysOnTopCommand { get; }
     public ICommand ToggleStockTickerVisibilityCommand { get; }
     public ICommand EditImageCommand { get; }
+    public ICommand CreateStickyWindowCommand { get; }
 
     private void CaptureScreen()
     {
@@ -535,6 +537,15 @@ public class MainViewModel : BaseViewModel
             LastCapture = editorWindow.EditedImage;
             StatusMessage = "Image edited";
         }
+    }
+
+    private void CreateStickyWindow()
+    {
+        if (LastCapture == null) return;
+
+        var stickyWindow = new Views.StickyImageWindow(LastCapture);
+        stickyWindow.Show();
+        StatusMessage = "Sticky window created";
     }
 
     private void OnRecordingStateChanged(object? sender, RecordingState state)

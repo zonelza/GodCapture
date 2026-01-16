@@ -400,7 +400,11 @@
                                    Stretch="Uniform" 
                                    Margin="8"
                                    RenderOptions.BitmapScalingMode="HighQuality"
-                                   Visibility="{Binding IsImagePreview, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                   Visibility="{Binding IsImagePreview, Converter={StaticResource BoolToVisibilityConverter}}"
+                                   MouseDown="PreviewImage_MouseDown"
+                                   MouseMove="PreviewImage_MouseMove"
+                                   Cursor="Hand"
+                                   ToolTip="Drag outside window to create sticky note"/>
                             
                             <!-- Video Preview -->
                             <Grid x:Name="VideoPreviewContainer" 
@@ -467,8 +471,6 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="8"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="8"/>
-                                <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             
                             <Button Grid.Column="0"
@@ -481,11 +483,25 @@
                                     Content="💾 Save" 
                                     Style="{StaticResource PrimaryButtonStyle}"
                                     Command="{Binding SaveScreenshotCommand}"/>
+                        </Grid>
+                        
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
                             
-                            <Button Grid.Column="4" 
+                            <Button Grid.Column="0" 
                                     Content="📋 Copy" 
                                     Style="{StaticResource SecondaryButtonStyle}"
                                     Command="{Binding CopyToClipboardCommand}"/>
+                            
+                            <Button Grid.Column="2"
+                                    Content="📌 Sticky" 
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding CreateStickyWindowCommand}"
+                                    ToolTip="Create floating sticky window"/>
                         </Grid>
                         
                         <Button Style="{StaticResource IconButtonStyle}"
