@@ -72,7 +72,6 @@
     <sys:String x:Key="Tooltip_EditScreenshot">編輯截圖</sys:String>
     <sys:String x:Key="Tooltip_CreateSticky">建立浮動貼圖視窗</sys:String>
     <sys:String x:Key="Tooltip_AlwaysOnTop">視窗置頂</sys:String>
-    <sys:String x:Key="Tooltip_StockTicker">股票行情</sys:String>
     
     <!-- About Dialog -->
     <sys:String x:Key="About_Title">關於 God Capture</sys:String>
@@ -97,10 +96,8 @@
     <sys:String x:Key="Settings_IncludeCursor">在擷取中包含游標</sys:String>
     <sys:String x:Key="Settings_MinimizeToTray">最小化到系統工列</sys:String>
     <sys:String x:Key="Settings_StartMinimized">啟動時最小化</sys:String>
-    <sys:String x:Key="Settings_EnableStockTicker">啟用股票行情</sys:String>
     <sys:String x:Key="Settings_Theme">主題：</sys:String>
     <sys:String x:Key="Settings_Language">語言：</sys:String>
-    <sys:String x:Key="Settings_StockSymbols">股票代碼（逗號分隔）：</sys:String>
     <sys:String x:Key="Settings_Save">儲存</sys:String>
     <sys:String x:Key="Settings_Cancel">取消</sys:String>
     <sys:String x:Key="Settings_Quality_High">高</sys:String>
@@ -138,7 +135,6 @@
     <sys:String x:Key="Help_Feature_Recording">🎥 錄製功能：錄製螢幕活動，支援音訊</sys:String>
     <sys:String x:Key="Help_Feature_Editing">✏️ 圖片編輯：內建編輯器，支援標註和繪圖工具</sys:String>
     <sys:String x:Key="Help_Feature_Sticky">📌 便利貼：從截圖建立浮動便利貼視窗</sys:String>
-    <sys:String x:Key="Help_Feature_Stock">📈 股票行情：即時股價顯示（可配置）</sys:String>
     <sys:String x:Key="Help_Feature_Hotkeys">⌨️ 快捷鍵：可自訂的鍵盤快捷鍵</sys:String>
     <sys:String x:Key="Help_Feature_Themes">🎨 主題：支援深色和淺色主題</sys:String>
     <sys:String x:Key="Help_Feature_Multilingual">🌍 多語言：支援英語、簡體中文和繁體中文</sys:String>

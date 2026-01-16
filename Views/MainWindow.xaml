@@ -87,7 +87,6 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
@@ -99,37 +98,7 @@
                                VerticalAlignment="Center"/>
                 </StackPanel>
 
-                <!-- Stock Ticker -->
-                <Grid Grid.Column="1" Margin="32,0" Visibility="{Binding StockTickerEnabled, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    
-                    <TextBlock Grid.Column="0"
-                               Text="{Binding StockTickerText}" 
-                               Foreground="White" 
-                               FontSize="15"
-                               FontFamily="Consolas"
-                               FontWeight="SemiBold"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis"
-                               Visibility="{Binding StockTickerVisible, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                    
-                    <Button Grid.Column="1"
-                            Command="{Binding ToggleStockTickerVisibilityCommand}"
-                            Style="{StaticResource IconButtonStyle}"
-                            Margin="8,0,0,0"
-                            ToolTip="Toggle Stock Ticker Visibility"
-                            Width="24"
-                            Height="24">
-                        <TextBlock Text="{Binding StockTickerVisible, Converter={StaticResource VisibilityToIconConverter}}" 
-                                   FontSize="14"/>
-                    </Button>
-                </Grid>
-                
-                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <Button Command="{Binding ToggleAlwaysOnTopCommand}"
                             ToolTip="Toggle Always on Top"
                             Style="{StaticResource IconButtonStyle}"

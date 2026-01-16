@@ -180,11 +180,6 @@
                                   Content="{DynamicResource Settings_StartMinimized}"
                                   Style="{StaticResource ModernCheckBoxStyle}"
                                   Margin="0,0,0,8"/>
-
-                        <CheckBox x:Name="EnableStockTickerCheck" 
-                                  Content="{DynamicResource Settings_EnableStockTicker}"
-                                  Style="{StaticResource ModernCheckBoxStyle}"
-                                  Margin="0,0,0,12"/>
                         
                         <TextBlock Text="{DynamicResource Settings_Theme}" 
                                    Foreground="{StaticResource TextSecondaryBrush}"
@@ -212,13 +207,6 @@
                             <ComboBoxItem Content="{DynamicResource Lang_TraditionalChinese}" Tag="zh-TW"/>
                             <ComboBoxItem Content="{DynamicResource Lang_English}" Tag="en-US"/>
                         </ComboBox>
-                        
-                        <TextBlock Text="{DynamicResource Settings_StockSymbols}"  
-                                   Foreground="{StaticResource TextSecondaryBrush}"
-                                   FontSize="13"
-                                   Margin="0,12,0,6"/>
-                        <TextBox x:Name="StockSymbolsBox" 
-                                 Style="{StaticResource ModernTextBoxStyle}"/>
                     </StackPanel>
                 </Border>
 

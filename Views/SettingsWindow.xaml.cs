@@ -43,7 +43,6 @@ public partial class SettingsWindow : Window
         IncludeCursorCheck.IsChecked = _settings.IncludeCursor;
         MinimizeToTrayCheck.IsChecked = _settings.MinimizeToTray;
         StartMinimizedCheck.IsChecked = _settings.StartMinimized;
-        EnableStockTickerCheck.IsChecked = _settings.EnableStockTicker;
         
         foreach (System.Windows.Controls.ComboBoxItem item in ThemeCombo.Items)
         {
@@ -62,8 +61,6 @@ public partial class SettingsWindow : Window
                 break;
             }
         }
-        
-        StockSymbolsBox.Text = _settings.StockSymbols;
         
         // Load hotkeys
         ScreenshotHotkeyBox.Text = _settings.ScreenshotHotkey;
@@ -122,7 +119,6 @@ public partial class SettingsWindow : Window
         _settings.IncludeCursor = IncludeCursorCheck.IsChecked ?? true;
         _settings.MinimizeToTray = MinimizeToTrayCheck.IsChecked ?? true;
         _settings.StartMinimized = StartMinimizedCheck.IsChecked ?? false;
-        _settings.EnableStockTicker = EnableStockTickerCheck.IsChecked ?? false;
         
         if (ThemeCombo.SelectedItem is System.Windows.Controls.ComboBoxItem themeItem)
         {
@@ -138,8 +134,6 @@ public partial class SettingsWindow : Window
                 LocalizationService.Instance.SetLanguage(newLanguage);
             }
         }
-        
-        _settings.StockSymbols = StockSymbolsBox.Text;
         
         // Save hotkeys
         _settings.ScreenshotHotkey = ScreenshotHotkeyBox.Text ?? "Ctrl+Shift+S";

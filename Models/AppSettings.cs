@@ -16,9 +16,6 @@ public class AppSettings
     public bool RecordAudio { get; set; } = false;
     public bool MinimizeToTray { get; set; } = true;
     public bool StartMinimized { get; set; } = false;
-    
-    public string StockSymbols { get; set; } = "";
-    public bool EnableStockTicker { get; set; } = false;
     public bool WindowAlwaysOnTop { get; set; } = false;
     public string Theme { get; set; } = "Dark"; // Dark, Light
     public string Language { get; set; } = "zh-CN"; // zh-CN, zh-TW, en-US

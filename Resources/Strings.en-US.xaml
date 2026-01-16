@@ -72,7 +72,6 @@
     <sys:String x:Key="Tooltip_EditScreenshot">Edit screenshot</sys:String>
     <sys:String x:Key="Tooltip_CreateSticky">Create floating sticky window</sys:String>
     <sys:String x:Key="Tooltip_AlwaysOnTop">Always on Top</sys:String>
-    <sys:String x:Key="Tooltip_StockTicker">Stock Ticker</sys:String>
     
     <!-- About Dialog -->
     <sys:String x:Key="About_Title">About God Capture</sys:String>
@@ -97,10 +96,8 @@
     <sys:String x:Key="Settings_IncludeCursor">Include cursor in capture</sys:String>
     <sys:String x:Key="Settings_MinimizeToTray">Minimize to system tray</sys:String>
     <sys:String x:Key="Settings_StartMinimized">Start minimized</sys:String>
-    <sys:String x:Key="Settings_EnableStockTicker">Enable stock ticker</sys:String>
     <sys:String x:Key="Settings_Theme">Theme:</sys:String>
     <sys:String x:Key="Settings_Language">Language:</sys:String>
-    <sys:String x:Key="Settings_StockSymbols">Stock Symbols (comma separated):</sys:String>
     <sys:String x:Key="Settings_Save">Save</sys:String>
     <sys:String x:Key="Settings_Cancel">Cancel</sys:String>
     <sys:String x:Key="Settings_Quality_High">High</sys:String>
@@ -138,7 +135,6 @@
     <sys:String x:Key="Help_Feature_Recording">🎥 Recording: Record screen activity with audio support</sys:String>
     <sys:String x:Key="Help_Feature_Editing">✏️ Image Editing: Built-in editor with annotations and drawing tools</sys:String>
     <sys:String x:Key="Help_Feature_Sticky">📌 Sticky Notes: Create floating sticky windows from screenshots</sys:String>
-    <sys:String x:Key="Help_Feature_Stock">📈 Stock Ticker: Real-time stock price display (configurable)</sys:String>
     <sys:String x:Key="Help_Feature_Hotkeys">⌨️ Hotkeys: Customizable keyboard shortcuts for quick access</sys:String>
     <sys:String x:Key="Help_Feature_Themes">🎨 Themes: Dark and light theme support</sys:String>
     <sys:String x:Key="Help_Feature_Multilingual">🌍 Multilingual: Support for English, Simplified and Traditional Chinese</sys:String>
